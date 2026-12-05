@@ -1,7 +1,7 @@
 # Offene Punkte – Neue Website BSG Stahl Tennis
 
 Checkliste für den Fall, dass der Vorstand die neue Seite annimmt. Abhaken mit `[x]`.
-Stand: November 2026
+Stand: Dezember 2026
 
 ---
 
@@ -20,7 +20,7 @@ Stand: November 2026
 - [ ] **Impressum prüfen** (am einfachsten bei der Geschäftsstelle der BSG Stahl erfragen, die hat die Registerunterlagen):
   - **Wer vertritt den Verein?** Rechtlich ist der Gesamtverein „BSG Stahl Eisenhüttenstadt e.V.“ der Betreiber, die Abteilung Tennis ist kein eigener Verein. Ins Impressum gehört der **vertretungsberechtigte Vorstand nach § 26 BGB** laut Satzung des Hauptvereins (z. B. Vorsitzende/r und Stellvertreter). Derzeit stehen dort Detlef Engel und Jörg Harwardt; das stimmt nur, wenn sie diesen Vorstand bilden oder laut Satzung die Abteilung nach außen vertreten.
   - **Vereinsregister:** Eingetragen ist „Amtsgericht Eisenhüttenstadt, Nr. 143“. Vereine aus Eisenhüttenstadt werden heute beim **Amtsgericht Frankfurt (Oder)** mit einer „VR …“-Nummer geführt. Vermutlich ist der Eintrag veraltet: Gericht und Nummer prüfen (Vereinsregisterauszug oder Geschäftsstelle).
-  - **Kontakt:** Telefon (Mobilnummer von Detlef Engel, mit seinem Einverständnis?), Telefax (gibt es das noch?), E-Mail `webmaster@bsg-tennis.de` (existiert das Postfach und liest es jemand?)
+  - **Kontakt:** Telefon (Mobilnummer von Detlef Engel, mit seinem Einverständnis?), Telefax (bestätigt: gibt es noch, bleibt drin), E-Mail `webmaster@bsg-tennis.de` (existiert das Postfach und liest es jemand?)
   - **Verantwortlich nach § 18 MStV** (für die News): eine Person mit Namen und Anschrift, derzeit Detlef Engel – zustimmen lassen.
 - [ ] **Verantwortlicher nach § 18 MStV** (derzeit Detlef Engel) bestätigen
 - [ ] **Datenschutzerklärung:** tatsächlichen Hosting-Anbieter eintragen (Abschnitt „Hosting“ ist markiert), Absatz „Nur falls GitHub Pages …“ ggf. löschen, danach den roten Hinweiskasten oben entfernen
@@ -51,6 +51,7 @@ Stand: November 2026
   4. Im form.taxi-Konto den **Auftragsverarbeitungsvertrag** (Art. 28 DSGVO) abschließen und einstellen, dass gespeicherte Einsendungen nach kurzer Zeit gelöscht werden.
   5. Einmal testen: Nachricht absenden → kommt an? Gästebuch-Eintrag → kommt an?
 - [ ] Prüfen, ob **webmaster@bsg-tennis.de** (steht im Impressum) existiert und gelesen wird
+- [x] **Alle Seiten einzeln durchgesehen** (Dezember 2026): Platzbelegung kompakt am Handy, Beitragstabelle bei „Mitglied werden“, Sprungmarken, halbfette Überschriften, Tennisball als Erkennungszeichen, News/Gästebuch mit „Ältere anzeigen“, Vorstand ohne Doppelungen, IBAN-Kopierknopf u. a.
 - [x] **Alle Bilder lokal** (geprüft: keine Verweise mehr auf die alte Seite). Bei neuen Inhalten bleibt das automatisch so.
 - [ ] **Vorschau-Modus aus:** Die echte Seite ohne `VORSCHAU` bauen (sonst bleibt sie für Google gesperrt)
 - [ ] **Domain umstellen:** www.bsg-tennis.de und bsg-tennis.de auf den neuen Speicherort zeigen lassen. **Die E-Mail-Einträge (MX) dabei nicht anfassen**, sonst kommen keine Vereins-Mails mehr an. Bei STRATO: Domain auf das Hosting-Paket legen und das kostenlose SSL-Zertifikat (HTTPS) aktivieren.

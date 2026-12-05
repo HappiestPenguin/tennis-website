@@ -26,7 +26,7 @@ In den 90er-Jahren stand das Spielerpotenzial nicht mehr zur Verfügung. Trotz e
 
 Mit den Juniorinnen und Damen wie K. Köhler, A. Engelin, S. Lange und A.-K. Stahn spielten die Tennisspieler viele Jahre in der Regionalliga Süd-Ost Brandenburg im oberen Mittelfeld mit und erreichten 2003/2004 in der Winterrunde der Regionalliga den ersten Platz.
 
-## 2004: Neuanfang – Tennis für jedermann
+## 2004: Neuanfang
 
 2004 stand die Abteilung Tennis vor der Auflösung: Einerseits hatte die Jugendmannschaft aufgrund des Studiums die Stadt verlassen, andererseits wollten die langjährigen Abteilungsfunktionäre Manfred Kiefel und Dieter Raabe altersbedingt ihre ehrenamtliche Arbeit beenden.
 
@@ -48,6 +48,6 @@ Im **Juni 2007** wurde der Grundstein für unser neues Vereinsheim gelegt. Hier 
 
 Aufgrund der verbesserten Trainingsbedingungen und des Engagements der Übungsleiter wie Frank Hauwetter, Marius Schulz und Eric Neumann hat der Wille, in Eisenhüttenstadt wieder Tennis zu spielen, enorm zugenommen. Kinder- und Jugendtrainingsgruppen wurden aufgebaut, und bis 2017 waren unsere Jugendlichen wieder bei Regionalmeisterschaften erfolgreich.
 
-In der Saison 2019 ging noch einmal eine Herrenmannschaft in der Bezirksliga des TVBB an den Start. Heute stehen das Training, unsere Vereinsturniere und das gemeinsame Spielen im Mittelpunkt.
+In der Saison 2019 ging noch einmal eine Herrenmannschaft in der Bezirksliga des TVBB an den Start. Heute stehen das Training, unsere Vereinsturniere und das gemeinsame Spielen im Mittelpunkt. {{mitglieder}}
 
-[Falls Sie Fragen zu unserer Chronik haben, sprechen Sie uns an.](/kontakt/)
+Sie haben alte Fotos oder Geschichten aus dem Verein? [Schreiben Sie uns](/kontakt/).

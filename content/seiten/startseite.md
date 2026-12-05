@@ -1,6 +1,6 @@
 ---
 title: Über uns
-ueberschrift: Willkommen bei der BSG Stahl!
+ueberschrift: Willkommen bei der BSG Stahl
 beschreibung: Tennis in Eisenhüttenstadt seit 1952 – drei Sandplätze, ein Hartplatz, Flutlicht und ein Verein mit Wir-Gefühl.
 ---
 Bei uns spielen Kinder, Familien, Wiedereinsteiger und Senioren – auf drei Sandplätzen und einem Hartplatz mitten im Grünen.

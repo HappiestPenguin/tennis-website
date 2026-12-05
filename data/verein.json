@@ -29,12 +29,13 @@
   },
   "hinweis_banner": {
     "text": "Winterpause: Der Spielbetrieb auf der Anlage ist seit dem 1. November eingestellt.",
+    "stil": "kraeftig",
     "link": "/termine/",
     "linktext": "Termine",
     "bis": "2027-03-31"
   },
   "start_titel": "Tennis",
-  "start_titel_2": "in Eisenhüttenstadt.",
+  "start_titel_2": "in Eisenhüttenstadt",
   "start_text": "3 Sandplätze, 1 Hartplatz, Flutlicht und ein Vereinsheim mit Terrasse.",
   "name": "BSG Stahl Eisenhüttenstadt e.V.",
   "abteilung": "Abteilung Tennis",

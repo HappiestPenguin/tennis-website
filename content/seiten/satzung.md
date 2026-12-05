@@ -2,7 +2,7 @@
 title: Satzung & Beiträge
 beschreibung: Abteilungsordnung, Satzung der BSG Stahl Eisenhüttenstadt e.V. und Mitgliedsbeiträge der Abteilung Tennis.
 ---
-> [!WICHTIG] Wichtig für alle Mitglieder
+> [!HINWEIS] Wichtig für alle Mitglieder
 > Nach Spielschluss bitte **im Anwesenheitsbuch austragen** und die **Tennisanlage verschließen**.
 
 ## Dokumente
@@ -25,4 +25,4 @@ Bitte überweisen Sie den Jahresbeitrag jeweils **bis zum 31. März** auf das Ko
 
 {{bankverbindung}}
 
-[Weitere Rückfragen beantworten wir gerne.](/kontakt/)
+Fragen zum Beitrag? [Schreiben Sie uns](/kontakt/).

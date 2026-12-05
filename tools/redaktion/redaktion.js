@@ -234,7 +234,7 @@
       bloecke: [
         { titel: 'Hinweis-Banner (ganz oben)', hilfe: 'Für kurzfristige Hinweise, z. B. „Winterpause“ oder „Plätze wegen Regen gesperrt“. Text leer lassen = kein Banner. Mit „Anzeigen bis“ verschwindet er von selbst.', datei: V, felder: ['hinweis_banner'], ziel: '.banner' },
         { titel: 'Titelbild und Überschrift', datei: V, felder: ['titelbild', 'start_titel', 'start_titel_2', 'start_text'], selten: ['start_titel', 'start_titel_2'], ziel: '.hero' },
-        { titel: 'Zahlen unter dem Titelbild', hilfe: 'Am besten jedes Jahr im Januar aktualisieren.', datei: V, felder: ['mitglieder', 'mitglieder_jugend', 'mitglieder_stand', 'gegruendet'], selten: ['gegruendet'], ziel: '.facts' },
+        { titel: 'Zahlen unter dem Titelbild', hilfe: 'Am besten jedes Jahr im Januar aktualisieren. Die Zahlen erscheinen auch auf der Seite „Geschichte“ (dort steht im Text der Platzhalter {{mitglieder}}).', datei: V, felder: ['mitglieder', 'mitglieder_jugend', 'mitglieder_stand', 'gegruendet'], selten: ['gegruendet'], ziel: '.facts' },
         { titel: 'Begrüßung', datei: md('startseite'), kopf: [['title', 'Kleine Überschrift (rot)'], ['ueberschrift', 'Große Überschrift']], ziel: '#willkommen' },
         { titel: 'Neueste News (automatisch)', hilfe: 'Hier erscheinen von selbst die drei neuesten Beiträge.', verweis: 'news', verweisText: 'News bearbeiten', ziel: '.news-grid' },
         { titel: 'Nächste Termine (automatisch)', hilfe: 'Hier erscheinen von selbst die nächsten drei Termine.', verweis: 'termine', verweisText: 'Termine bearbeiten', ziel: '.split--events' },
@@ -246,7 +246,7 @@
     termine: {
       url: '/termine/',
       info: 'Vergangene Termine wandern automatisch nach unten. Beim Speichern wird nach Datum sortiert.',
-      bloecke: [{ titel: 'Termine', datei: 'data/termine.json', felder: ['hinweis', 'termine'], ziel: 'main' }],
+      bloecke: [{ titel: 'Termine', datei: 'data/termine.json', felder: ['hinweis', 'termine', 'folgetext'], selten: ['folgetext'], ziel: 'main' }],
     },
     angebote: {
       url: '/angebote/',
@@ -966,7 +966,7 @@
                   `<li${e.leicht ? ' class="is-leicht"' : ''}><span>${esc(e.text)}</span>${e.passwort ? '<button type="button" class="btn btn-small btn-primary" data-pw>Passwort ändern</button>' : `<a class="btn btn-small btn-primary" href="${e.hash}">Jetzt erledigen</a>`}</li>`
               )
               .join('')}</ul>`
-          : '<p class="ed-alles-gut">Alles erledigt – zurzeit steht nichts an. ✓</p>'
+          : '<p class="ed-alles-gut"><svg class="ed-ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 11.5c6 2.3 9.7 8.4 8.8 15.3M33.5 28.5c-6-2.3-9.7-8.4-8.8-15.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Alles erledigt – zurzeit steht nichts an.</p>'
       }`;
       $('[data-pw]', box)?.addEventListener('click', () => passwortDialog());
     } catch {
@@ -1381,6 +1381,8 @@
   function besonders(key, parent) {
     if (key === 'hinweis' && parent && Array.isArray(parent.termine))
       return ['Infobox oben auf der Seite „Termine“ (optional)', 'Erscheint als farbiger Kasten über der Terminliste, z. B. „Die Termine für 2027 folgen im Januar.“ Leer lassen = kein Kasten.'];
+    if (key === 'folgetext' && parent && Array.isArray(parent.termine))
+      return ['Text, wenn für die nächste Saison noch nichts eingetragen ist', 'Erscheint ab Oktober automatisch unter der Terminliste, solange für das kommende Jahr kein Termin eingetragen ist. {jahr} wird durch die Jahreszahl ersetzt. Leer lassen = kein Text.'];
     if (key === 'hinweise' && parent && Array.isArray(parent.zeiten))
       return ['Hinweise (grüne Kästen über dem Wochenplan)', 'z. B. „Es steht immer ein Platz zum freien Spielen zur Verfügung.“'];
     if (key === 'hinweis' && parent && 'tag' in parent) return ['Zusatz (optional)', 'Kurzer Zusatz, z. B. „ggf. anmelden“ – nur in der ausführlichen Ansicht sichtbar.'];
@@ -1390,6 +1392,7 @@
     if (key === 'ort' && parent && 'zeiten' in parent) return ['Halle / Ort', 'z. B. „Turnhalle Grundschule …, Straße“ – nur in der ausführlichen Ansicht sichtbar.'];
     if (key === 'titel' && parent && 'ort' in parent && 'zeiten' in parent) return ['Überschrift', 'z. B. „Hallentraining Winter 2026/27“'];
     if (key === 'zeiten' && parent && 'ort' in parent && 'titel' in parent) return ['Hallenzeiten', ''];
+    if (key === 'stil' && parent && 'linktext' in parent) return ['Aussehen', 'Kräftig für Wichtiges (z. B. Plätze gesperrt), ruhig für Dauerhinweise wie die Winterpause.'];
     if (key === 'saison_beginn') return ['Saisonbeginn (Freiluft)', 'Sobald der Termin feststeht, eintragen – dann zeigt die Website in der Winterpause „Die Saison beginnt am …“. Leer = „wird rechtzeitig bekannt gegeben“.'];
     if (key === 'saison_ende') return ['Saisonende (Freiluft)', 'Ab dem Tag danach zeigt die Website „Winterpause“ statt des Wochenplans für heute.'];
     if (key === 'anzeige') return ['Ansicht auf der Website', 'Ausführlich: mit Gruppen und Verantwortlichen (wie früher). Anonym: nur, wann wie viele Plätze belegt sind – Trainingszeiten werden zusammengerechnet, die Kinder-Trainingszeiten verschwinden von „Kinder & Jugend“.'];
@@ -1639,7 +1642,8 @@
 
     // ---- Text / Zahl / Datum / Uhrzeit / Bild / Wochentag
     let input;
-    if (key === 'anzeige') input = `<select>${[['anonym', 'Anonym – nur belegte Plätze'], ['ausfuehrlich', 'Ausführlich – mit Gruppen und Verantwortlichen']].map(([v, t]) => `<option value="${v}"${v === wert ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    if (key === 'stil' && parent && 'linktext' in parent) input = `<select>${[['kraeftig', 'Kräftig – roter Balken, fällt sofort auf'], ['ruhig', 'Ruhig – heller Balken, dezent']].map(([v, t]) => `<option value="${v}"${v === (wert || 'kraeftig') ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    else if (key === 'anzeige') input = `<select>${[['anonym', 'Anonym – nur belegte Plätze'], ['ausfuehrlich', 'Ausführlich – mit Gruppen und Verantwortlichen']].map(([v, t]) => `<option value="${v}"${v === wert ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     else if (key === 'art' && parent && 'plaetze' in parent) input = `<select>${(ARTEN.includes(wert) ? ARTEN : [wert, ...ARTEN]).map((t) => `<option${t === wert ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
     else if (key === 'tag') input = `<select>${WOCHENTAGE.map((t) => `<option${t === wert ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     // „von/bis“ bei Trainingszeiten = Uhrzeit, „bis“ beim Banner = Datum

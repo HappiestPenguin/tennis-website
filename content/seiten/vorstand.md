@@ -4,7 +4,7 @@ beschreibung: Der Vorstand der Abteilung Tennis der BSG Stahl Eisenhüttenstadt 
 ---
 Der Vorstand ist auch über die Geschäftsstelle zu erreichen:
 
-_BSG Stahl Eisenhüttenstadt e.V._
-_Haus des Sports – Abteilung Tennis_
-_Waldstraße 1a_
-_15890 Eisenhüttenstadt_
+BSG Stahl Eisenhüttenstadt e.V.
+Haus des Sports – Abteilung Tennis
+Waldstraße 1a
+15890 Eisenhüttenstadt

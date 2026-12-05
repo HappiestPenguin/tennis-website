@@ -130,19 +130,39 @@ const basis = () => (document.querySelector('link[rel="stylesheet"][href$="/css/
   // =========================================================================
   // 3. Nach Jahr filtern (News und Fotoalbum)
   // =========================================================================
+  //    News: Bei „Alle“ zunächst nur die neuesten Beiträge, weitere per Knopf „Ältere News anzeigen“
   $$('.year-filter').forEach((bar) => {
     const ziel = bar.dataset.filter || '.news-card'; // was gefiltert wird (News-Karten oder Albumkarten)
     const chips = $$('button.chip', bar);
+    const grid = $('[data-mehr]');
+    const schritt = grid ? Number(grid.dataset.mehr) : 0;
+    const mehr = $('.news-mehr');
+    let jahr = 'alle';
+    let anzahl = schritt;
+    const zeigen = () => {
+      const karten = $$(`${ziel}[data-year]`);
+      let n = 0;
+      karten.forEach((el) => {
+        const passt = jahr === 'alle' || el.dataset.year === jahr;
+        el.hidden = !passt || (schritt && jahr === 'alle' && ++n > anzahl);
+      });
+      if (mehr) mehr.hidden = !(schritt && jahr === 'alle' && karten.length > anzahl);
+    };
     chips.forEach((chip) =>
       chip.addEventListener('click', () => {
         chips.forEach((c) => {
           c.classList.toggle('is-active', c === chip);
           c.setAttribute('aria-pressed', String(c === chip));
         });
-        const y = chip.dataset.year;
-        $$(`${ziel}[data-year]`).forEach((el) => (el.hidden = y !== 'alle' && el.dataset.year !== y));
+        jahr = chip.dataset.year;
+        zeigen();
       })
     );
+    mehr?.querySelector('[data-mehr-knopf]').addEventListener('click', () => {
+      anzahl += schritt;
+      zeigen();
+    });
+    if (schritt) zeigen();
   });
 
   // =========================================================================
@@ -345,6 +365,36 @@ const basis = () => (document.querySelector('link[rel="stylesheet"][href$="/css/
     } catch {}
   });
   // Abo-Adresse beim Antippen kopieren
+  // Lange Listen (Gästebuch): zuerst nur die neuesten Einträge, weitere per Knopf
+  $$('[data-mehr-liste]').forEach((liste) => {
+    const schritt = Number(liste.dataset.mehrListe);
+    const knopf = liste.nextElementSibling?.querySelector('[data-liste-knopf]');
+    if (!knopf) return;
+    let anzahl = schritt;
+    const zeigen = () => {
+      [...liste.children].forEach((el, i) => (el.hidden = i >= anzahl));
+      knopf.parentElement.hidden = liste.children.length <= anzahl;
+    };
+    knopf.addEventListener('click', () => {
+      anzahl += schritt;
+      zeigen();
+    });
+    zeigen();
+  });
+
+  // Knopf „Kopieren“ (z. B. IBAN auf der Seite Satzung & Beiträge)
+  $$('[data-kopieren]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const text = $('span', btn);
+      navigator.clipboard
+        ?.writeText(btn.dataset.kopieren)
+        .then(() => {
+          text.textContent = 'Kopiert ✓';
+          setTimeout(() => (text.textContent = 'Kopieren'), 2000);
+        })
+        .catch(() => {});
+    })
+  );
   $$('[data-copy]').forEach((input) => {
     const sub = $('[data-subscribe]');
     try {
