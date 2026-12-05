@@ -8,6 +8,7 @@
  */
 
 declare(strict_types=1);
+date_default_timezone_set('Europe/Berlin'); // Zeiten in Protokoll, Sicherungen und „Letzte Änderungen“
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: public, max-age=600');

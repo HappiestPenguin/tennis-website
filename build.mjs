@@ -105,6 +105,9 @@ export function browserModul(name, root = ROOT) {
 // Online-Redaktion (Testversion)
 // ---------------------------------------------------------------------------
 
+/** Dateien der Redaktion (tools/redaktion/), die in die Online-Fassungen kopiert werden. */
+const REDAKTION_DATEIEN = ['redaktion.js', 'redaktion.css', 'texteditor.js', 'anleitungen.json', 'Kurzanleitung-Redaktion.pdf'];
+
 /**
  * Legt die Redaktion unter dist/admin/ ab: dieselbe Oberfläche wie lokal (tools/redaktion/),
  * aber im Testmodus. Inhalte kommen aus einer Momentaufnahme (daten.json, ohne Entwürfe);
@@ -115,7 +118,7 @@ function baueAdminTest(files) {
   const ziel = path.join(DIST, 'admin');
   const quelle = path.join(ROOT, 'tools/redaktion');
   fs.mkdirSync(path.join(ziel, 'lib'), { recursive: true });
-  for (const f of ['redaktion.js', 'redaktion.css']) fs.copyFileSync(path.join(quelle, f), path.join(ziel, f));
+  for (const f of REDAKTION_DATEIEN) fs.copyFileSync(path.join(quelle, f), path.join(ziel, f));
   for (const m of BROWSER_MODULE) write(path.join(ziel, 'lib', `${m}.js`), browserModul(m));
 
   // Momentaufnahme aller bearbeitbaren Inhalte (Entwürfe bleiben draußen – die sind nicht öffentlich)
@@ -128,6 +131,7 @@ function baueAdminTest(files) {
     .replace('href="/favicon.svg"', `href="${BASE}/favicon.svg"`)
     .replace('href="/css/style.css"', `href="${BASE}/css/style.css"`)
     .replace('href="/redaktion/redaktion.css"', `href="${BASE}/admin/redaktion.css"`)
+    .replace('src="/redaktion/texteditor.js"', `src="${BASE}/admin/texteditor.js"`)
     .replace('<script defer src="/redaktion/redaktion.js"></script>', `<script>window.REDAKTION_DEMO = true; window.REDAKTION_BASIS = '${BASE}'; window.REDAKTION_LIB = '${BASE}/admin/lib';</script>\n  <script defer src="${BASE}/admin/redaktion.js"></script>`)
     .replace('href="/redaktion/">Lokale Redaktion', `href="${BASE}/admin/">Redaktion`)
     .replace(/<span class="ed-hint">[^<]*<\/span>/, '<span class="ed-hint">Testversion zum Ausprobieren: Änderungen bleiben nur in diesem Browserfenster und werden nicht veröffentlicht.</span>')
@@ -158,7 +162,7 @@ async function baueStratoPaket(files, site) {
   // Redaktion im Server-Modus
   const admin = path.join(ZIEL, 'admin');
   const quelle = path.join(ROOT, 'tools/redaktion');
-  for (const f of ['redaktion.js', 'redaktion.css']) write(path.join(admin, f), fs.readFileSync(path.join(quelle, f)));
+  for (const f of REDAKTION_DATEIEN) write(path.join(admin, f), fs.readFileSync(path.join(quelle, f)));
   for (const m of BROWSER_MODULE) write(path.join(admin, 'lib', `${m}.js`), browserModul(m));
   write(path.join(admin, 'api.php'), fs.readFileSync(path.join(ROOT, 'server/admin/api.php')));
   write(
@@ -167,6 +171,7 @@ async function baueStratoPaket(files, site) {
       .readFileSync(path.join(quelle, 'index.html'), 'utf8')
       .replace('<title>Lokale Redaktion', '<title>Redaktion')
       .replace('href="/redaktion/redaktion.css"', `href="${BASE}/admin/redaktion.css"`)
+      .replace('src="/redaktion/texteditor.js"', `src="${BASE}/admin/texteditor.js"`)
       .replace('href="/css/style.css"', `href="${BASE}/css/style.css"`)
       .replace('<script defer src="/redaktion/redaktion.js"></script>', `<script>window.REDAKTION_MODUS = 'server'; window.REDAKTION_BASIS = '${BASE}'; window.REDAKTION_LIB = '${BASE}/admin/lib';</script>\n  <script defer src="${BASE}/admin/redaktion.js"></script>`)
       .replace('href="/redaktion/">Lokale Redaktion', `href="${BASE}/admin/">Redaktion`)

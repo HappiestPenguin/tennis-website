@@ -65,16 +65,40 @@ const basis = () => (document.querySelector('link[rel="stylesheet"][href$="/css/
   // =========================================================================
   const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   const heute = TAGE[new Date().getDay()];
-  $$(`.day-card[data-day="${heute}"]`).forEach((d) => d.classList.add('is-today'));
-
   const todayCard = $('[data-today]');
+
+  // Außerhalb der Freiluftsaison (in der Redaktion eingestellt) gilt: Winterpause
+  let saison = {};
+  try {
+    saison = JSON.parse((todayCard || $('[data-saison]'))?.dataset.saison || '{}');
+  } catch {
+    /* keine Angabe → immer Saison */
+  }
+  const jetzt = new Date();
+  const tag = `${jetzt.getFullYear()}-${String(jetzt.getMonth() + 1).padStart(2, '0')}-${String(jetzt.getDate()).padStart(2, '0')}`;
+  // gleiche Regel wie inSaison() in lib/training.mjs
+  const s = saison;
+  const inSaison = !s.beginn && !s.ende ? true : !s.beginn ? tag <= s.ende : tag >= s.beginn && (!s.ende || s.ende < s.beginn || tag <= s.ende);
+  const winterText = s.beginn && tag < s.beginn ? `Die Freiluftsaison beginnt am ${s.startText}.` : 'Der Saisonstart wird rechtzeitig bekannt gegeben.';
+
+  if (inSaison) $$(`.day-card[data-day="${heute}"]`).forEach((d) => d.classList.add('is-today'));
+
   if (todayCard) {
     try {
       // Die Daten sind beim Bauen schon aufbereitet (Uhrzeit, Art der Belegung, Plätze)
       const zeiten = JSON.parse($('[data-training]', todayCard).textContent).filter((z) => z.tag === heute);
       $('[data-today-day]', todayCard).textContent = heute;
       const list = $('[data-today-list]', todayCard);
-      list.innerHTML = zeiten.length
+      let halle = [];
+      try {
+        halle = JSON.parse($('[data-halle]', todayCard)?.textContent || '[]').filter((z) => z.tag === heute);
+      } catch {
+        /* keine Hallenzeiten */
+      }
+      list.innerHTML = !inSaison
+        ? `<li class="today-winter"><strong>Winterpause</strong><span>${escapeHtml(winterText)}</span></li>` +
+          halle.map((z) => `<li><span class="t">${escapeHtml(z.zeit || 'heute')}</span><span class="g">Hallentraining ${escapeHtml(z.gruppe)}${z.meta ? `<small>${escapeHtml(z.meta)}</small>` : ''}</span></li>`).join('')
+        : zeiten.length
         ? zeiten
             .map((z) => `<li><span class="t">${escapeHtml(z.zeit)}</span><span class="g">${escapeHtml(z.gruppe)}${z.belegt && z.gruppe !== 'Anlage nicht verfügbar' ? ' <b class="slot-badge">Anlage belegt</b>' : ''}${z.meta ? `<small>${escapeHtml(z.meta)}</small>` : ''}</span></li>`)
             .join('')

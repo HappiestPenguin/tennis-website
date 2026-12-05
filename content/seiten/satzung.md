@@ -15,7 +15,8 @@ beschreibung: Abteilungsordnung, Satzung der BSG Stahl Eisenhüttenstadt e.V. un
 
 {{beitraege}}
 
-Jedes weitere Familienmitglied erhält 25 % Rabatt (mindestens 84 € je Person). Bei Eintritt wird einmalig eine Aufnahmegebühr fällig: 35 € für Kinder, Jugendliche und Studierende, 50 € für Erwachsene. 
+Jedes weitere Familienmitglied erhält 25 % Rabatt (mindestens 84 € je Person). Bei Eintritt wird einmalig eine Aufnahmegebühr fällig: 35 € für Kinder, Jugendliche und Studierende, 50 € für Erwachsene.
+
 **Arbeitsstunden:** Erwachsene, Studierende und Azubis leisten 10 Arbeitsstunden pro Jahr oder zahlen 10 € je fehlender Stunde. Kinder und Schüler sind dazu nicht verpflichtet; für bis zu 10 geleistete Stunden bekommen sie je 5 € vom Beitrag zurück.
 
 ## Beitrag überweisen

@@ -1,6 +1,8 @@
 {
   "titel": "Platzbelegung 2026",
   "anzeige": "anonym",
+  "saison_beginn": "",
+  "saison_ende": "2026-10-31",
   "hinweise": [
     "Es steht immer ein Platz zum freien Spielen der Mitglieder zur Verfügung. Bei weiteren freien Plätzen während der Trainingszeiten ist das Benutzen der Plätze in Abstimmung mit den Übungsleitern gestattet."
   ],
@@ -137,5 +139,10 @@
       "plaetze": 0,
       "hinweis": ""
     }
-  ]
+  ],
+  "halle": {
+    "titel": "Hallentraining Winter 2026/27",
+    "ort": "",
+    "zeiten": []
+  }
 }

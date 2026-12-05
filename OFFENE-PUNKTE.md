@@ -26,7 +26,8 @@ Stand: November 2026
 - [ ] **Datenschutzerklärung:** tatsächlichen Hosting-Anbieter eintragen (Abschnitt „Hosting“ ist markiert), Absatz „Nur falls GitHub Pages …“ ggf. löschen, danach den roten Hinweiskasten oben entfernen
 - [ ] **Auftragsverarbeitungsvertrag (AVV)** abschließen mit form.taxi (Kontaktformular/Gästebuch) und dem Hosting-Anbieter (bei STRATO im Kundenlogin)
 - [ ] **Einverständnis für Kontaktkarten** schriftlich (E-Mail genügt) von jeder Person, deren Telefon/E-Mail erscheint. Derzeit nur Detlef Engel freigeschaltet – bitte bestätigen lassen.
-- [ ] **Fotos von Kindern:** Einwilligung der Eltern für veröffentlichte Fotos (z. B. Kinderturnier 2026). Empfehlung: Foto-Einwilligung in den Mitgliedsantrag aufnehmen. Bei neuen Berichten über Kinder nur Vornamen nennen.
+- [x] **Fotos und Namen:** Entscheidung – Fotos und volle Namen (auch von Kindern) sind auf der Vereinsseite ok. Die Einwilligung dazu steht im Aufnahmeantrag (Fotos und Namen, jederzeit widerrufbar).
+- [ ] Für bisherige Mitglieder ohne neuen Antrag: Einwilligung zu Fotos/Namen nachträglich einholen (z. B. kurzer Zettel bei der Saisoneröffnung)
 - [ ] **Zeitungsausschnitte** („10 Jahre Vereinsheim“ 2020, „Dankeschön“ 2023) nur mit Erlaubnis der Zeitung online lassen, sonst PDFs entfernen
 
 ## 3. Technische Einrichtung
@@ -37,9 +38,11 @@ Stand: November 2026
   - Anmeldung mit E-Mail/Benutzername + Passwort, Zugänge nur als Hash auf dem Server, Sperre nach 5 Fehlversuchen, CSRF-Schutz, automatische Abmeldung
   - Speichern = sofort online (nur geänderte Seiten werden hochgeladen), Bilder/PDFs hochladen, Sicherung vor jeder Änderung, Protokoll
   - Erster Zugang: `bearbeiter` / `BEARBEITER` – **nach der ersten Anmeldung über „Passwort ändern“ ein sicheres Passwort setzen**
+- [x] **Redaktion für Laien überarbeitet:** Übersicht mit Aufgaben und Erinnerungen, Texteditor wie in Word, deutsche Datumsangaben, Termine (kommende oben), eingeklappte Einstellungen, feste Speicherleiste, „Letzte Änderungen“ mit Wiederherstellen, Anleitungen + Kurzanleitung (PDF)
+- [ ] **Redaktion in Safari (iPhone/iPad/Mac) ausprobieren** – vor allem den Texteditor (in Chrome automatisch getestet, Safari-Engine war hier nicht verfügbar)
 - [ ] **STRATO-Zugang (SFTP) besorgen**, Paket hochladen, PHP 8.2+ und SSL einstellen, Test: `/intern/benutzer.php` muss gesperrt sein
 - [ ] Persönliche Zugänge für die Redakteure anlegen (eine Person = ein Zugang), dann den Sammelzugang `bearbeiter` entfernen
-- [ ] Datenschutzerklärung: Satz zur Redaktion ergänzen (Protokoll mit Benutzername/Zeit, keine Besucherdaten)
+- [x] Datenschutzerklärung: Absatz zum Redaktionsbereich (Sitzungs-Cookie, Protokoll) ist drin
 - [ ] Noch offen für die PHP-Version: Kontaktformular und Gästebuch direkt über STRATO verschicken (dann entfällt form.taxi)
 - [ ] **Formulare (form.taxi) – nur für die Testphase nötig**, mit der PHP-Version entfällt form.taxi. Bis dahin: Kontaktformular und Gästebuch schicken ihre Eingaben über form.taxi (Server in der EU) per E-Mail weiter. Die bisherige Formular-Adresse wurde von der alten Seite übernommen.
   1. Klären, **wem das bestehende form.taxi-Konto gehört** und an welche Adresse es weiterleitet. Ist kein Zugang da: neues Konto mit einer Vereinsadresse anlegen (kostenloser Tarif reicht: 3 Formulare, 40 Einsendungen/Monat).
@@ -61,6 +64,9 @@ Stand: November 2026
 - [x] **Trainer:** Hans Dudek in die Trainerliste aufgenommen, Donnerstag (Herren) Detlef Engel zugeordnet
 - [x] Schreibweise **Hans Dudek** bestätigt und in alten Berichten vereinheitlicht
 - [ ] **Beiträge** (gültig seit 2023) noch aktuell? Pflege jetzt an einer Stelle: Redaktion → Vereinsdaten → Mitgliedsbeiträge
+- [ ] **Titelbild Startseite:** schönes Foto der Plätze (Sonne, gern mit Spielern) nachreichen – ersetzt das Terrassenbild
+- [ ] **Hallentraining Winter 2026/27** eintragen (Halle, Tage, Uhrzeiten) – bis dahin steht dort „Zeiten und Ort beim Trainer Ihres Kindes“
+- [ ] **Saisonbeginn 2027** eintragen, sobald der Termin feststeht (Saisonende 2026: 31. Oktober ist eingetragen)
 - [ ] **Kinderturnier 2025:** Sieger erfragen (Zeile in „Kinder & Jugend“ ist angelegt)
 - [ ] **Grundlehrgang:** Preis erfragen und auf „Training & Mitgliedschaft“ ergänzen
 - [ ] **Abteilungsordnung:** Online steht noch die Fassung von 2019 (Kinder 88 €). Aktuelle Fassung mit der Änderung von 2023 (138 € + 5 € je Arbeitsstunde zurück) besorgen und austauschen
@@ -82,11 +88,13 @@ Stand: November 2026
 | Wann | Was | Wo in der Redaktion |
 |---|---|---|
 | Januar | Mitgliederzahlen + Stand-Datum | Vereinsdaten |
-| Vor Saisonbeginn | Trainingszeiten und Titel „Platzbelegung 20xx“ | Trainingszeiten |
+| Sobald bekannt | Saisonbeginn eintragen (Website zeigt dann „Saison beginnt am …“) | Training & Mitgliedschaft → Platzbelegung |
+| Vor Saisonbeginn | Trainingszeiten und Titel „Platzbelegung 20xx“ | Training & Mitgliedschaft → Platzbelegung |
 | Vor Saisonbeginn | Winterpause-Banner entfernen / neuen Hinweis setzen | Vereinsdaten → Hinweis-Banner |
 | Laufend | Termine eintragen, Berichte schreiben | Termine, News |
 | Bei Änderung | Beiträge, Vorstand, Trainer, Unterstützer | jeweiliger Bereich |
-| Saisonende | Banner „Winterpause“ setzen | Vereinsdaten |
+| Saisonende | Saisonende eintragen + Banner „Winterpause“ setzen | Platzbelegung, Vereinsdaten |
+| Vor dem Winter | Hallentraining Kinder & Jugend: Überschrift, Halle, Tage und Uhrzeiten | Kinder & Jugend → Hallentraining |
 
 Automatisch, ohne Zutun: News älter als 8 Jahre wandern ins Archiv, vergangene Termine werden einsortiert, Fotoalben entstehen aus Berichten mit mindestens 3 Fotos, Wetter aktualisiert sich stündlich.
 

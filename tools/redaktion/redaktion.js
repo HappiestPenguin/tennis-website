@@ -114,7 +114,7 @@
     ab.insertAdjacentHTML('beforebegin', `<span class="ed-ich">${String(st.name || st.kennung).replace(/[<>&]/g, '')}</span><button class="btn btn-small btn-secondary" type="button" data-passwort>Passwort ändern</button>`);
     ab.addEventListener('click', async () => {
       if (!(await fragen())) return;
-      geaendert = false;
+      markiereGeaendert(false);
       await fetch(`${API_URL}?aktion=abmelden`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF': csrf } });
       location.reload();
     });
@@ -164,6 +164,7 @@
   // Menü – aufgebaut wie das Menü der Website
   // =========================================================================
   const MENUE = [
+    { id: 'start', label: 'Übersicht' },
     { gruppe: 'Website' },
     { id: 'startseite', label: 'Startseite' },
     { id: 'news', label: 'News' },
@@ -183,6 +184,9 @@
     { id: 'impressum', label: 'Impressum' },
     { id: 'datenschutz', label: 'Datenschutz' },
     { id: 'allgemein', label: 'Alle Vereinsdaten & Links' },
+    { gruppe: 'Hilfe' },
+    { id: 'verlauf', label: 'Letzte Änderungen' },
+    { id: 'hilfe', label: 'Anleitungen' },
   ];
   /**
    * Am Handy nur das, was man unterwegs schnell erledigt. Ganze Seiten umbauen geht am Tablet oder
@@ -191,11 +195,13 @@
   const HANDY = matchMedia('(max-width: 760px)');
   const MENUE_HANDY = [
     { gruppe: 'Schnell erledigt' },
+    { id: 'start', label: 'Übersicht' },
     { id: 'news-neu', label: '＋ News schreiben', hash: '#news/neu' },
     { id: 'news', label: 'News' },
     { id: 'termine', label: 'Termine' },
     { id: 'schnell', label: 'Banner & Mitgliederzahlen' },
     { id: 'gaestebuch', label: 'Gästebuch' },
+    { id: 'hilfe', label: 'Anleitungen' },
   ];
   const HANDY_SEITEN = new Set(MENUE_HANDY.map((m) => m.id).filter(Boolean));
 
@@ -212,14 +218,23 @@
    *   verweis        → Knopf zu einer anderen Stelle der Redaktion
    *   ziel           → Stelle in der Vorschau (CSS-Selektor), zu der beim Bearbeiten gesprungen wird
    */
+  // Hallentraining (Winter, Kinder & Jugend) – auf „Training & Mitgliedschaft“ und „Kinder & Jugend“ bearbeitbar
+  const HALLE = {
+    titel: 'Hallentraining im Winter (Kinder & Jugend)',
+    hilfe: 'Jedes Jahr neu eintragen. Erscheint nur in der Winterpause (außerhalb der Freiluftsaison) auf „Kinder & Jugend“ und bei „Heute auf der Anlage“. Bei der Ansicht „Anonym“ werden nur Tag und Uhrzeit gezeigt – ohne Halle und Namen. Ohne Einträge steht dort: „Zeiten und Ort erfahren Sie direkt beim Trainer Ihres Kindes“.',
+    datei: 'data/training.json',
+    felder: ['halle'],
+    ziel: '#training',
+  };
+
   const SEITEN = {
     startseite: {
       url: '/',
       info: 'Von oben nach unten so, wie die Startseite aufgebaut ist.',
       bloecke: [
         { titel: 'Hinweis-Banner (ganz oben)', hilfe: 'Für kurzfristige Hinweise, z. B. „Winterpause“ oder „Plätze wegen Regen gesperrt“. Text leer lassen = kein Banner. Mit „Anzeigen bis“ verschwindet er von selbst.', datei: V, felder: ['hinweis_banner'], ziel: '.banner' },
-        { titel: 'Titelbild und Überschrift', datei: V, felder: ['titelbild', 'start_titel', 'start_titel_2', 'start_text'], ziel: '.hero' },
-        { titel: 'Zahlen unter dem Titelbild', hilfe: 'Am besten jedes Jahr im Januar aktualisieren.', datei: V, felder: ['mitglieder', 'mitglieder_jugend', 'mitglieder_stand', 'gegruendet'], ziel: '.facts' },
+        { titel: 'Titelbild und Überschrift', datei: V, felder: ['titelbild', 'start_titel', 'start_titel_2', 'start_text'], selten: ['start_titel', 'start_titel_2'], ziel: '.hero' },
+        { titel: 'Zahlen unter dem Titelbild', hilfe: 'Am besten jedes Jahr im Januar aktualisieren.', datei: V, felder: ['mitglieder', 'mitglieder_jugend', 'mitglieder_stand', 'gegruendet'], selten: ['gegruendet'], ziel: '.facts' },
         { titel: 'Begrüßung', datei: md('startseite'), kopf: [['title', 'Kleine Überschrift (rot)'], ['ueberschrift', 'Große Überschrift']], ziel: '#willkommen' },
         { titel: 'Neueste News (automatisch)', hilfe: 'Hier erscheinen von selbst die drei neuesten Beiträge.', verweis: 'news', verweisText: 'News bearbeiten', ziel: '.news-grid' },
         { titel: 'Nächste Termine (automatisch)', hilfe: 'Hier erscheinen von selbst die nächsten drei Termine.', verweis: 'termine', verweisText: 'Termine bearbeiten', ziel: '.split--events' },
@@ -236,7 +251,8 @@
     angebote: {
       url: '/angebote/',
       bloecke: [
-        { titel: 'Platzbelegung & Trainingszeiten', hilfe: 'Oben stellen Sie ein, ob der Plan ausführlich (mit Gruppen und Verantwortlichen) oder anonym (nur belegte Plätze) erscheint. Beim Speichern wird nach Wochentag und Uhrzeit sortiert. Tage ohne Eintrag erscheinen als „Freies Spiel“.', datei: 'data/training.json', ziel: '#training' },
+        { titel: 'Platzbelegung & Trainingszeiten', felder: ['saison_beginn', 'saison_ende', 'zeiten', 'titel', 'anzeige', 'hinweise'], selten: ['titel', 'anzeige', 'hinweise'], hilfe: 'Saison und Trainingszeiten jedes Jahr anpassen. Beim Speichern wird nach Wochentag und Uhrzeit sortiert, Tage ohne Eintrag erscheinen als „Freies Spiel“. Überschrift, Ansicht (ausführlich/anonym) und grüne Hinweise stehen unten unter „Einstellungen“.', datei: 'data/training.json', ziel: '#training' },
+        HALLE,
         { titel: 'Text der Seite (Mitgliedschaft, Schlägerbespannung …)', datei: md('angebote'), ziel: '#mitglied-werden' },
         { titel: 'Häufige Fragen', datei: 'data/faq.json', ziel: '#faq' },
       ],
@@ -258,6 +274,7 @@
       url: '/jugend/',
       bloecke: [
         { titel: 'Text der Seite (inkl. Ergebnislisten)', datei: md('jugend'), ziel: 'main' },
+        { ...HALLE, ziel: '.side-card' },
         { titel: 'Trainer und Trainingszeiten (automatisch)', hilfe: 'Hier erscheinen alle Personen mit Häkchen „Im Kinder- und Jugendtraining tätig“. Die Trainingszeiten der Kinder erscheinen nur, wenn die Platzbelegung auf „Ausführlich“ steht – sonst ein Hinweis, sich beim Abteilungsleiter zu melden.', verweis: 'vorstand', verweisText: 'Personen bearbeiten', verweis2: 'angebote', verweisText2: 'Trainingszeiten bearbeiten', ziel: '.people-grid' },
       ],
     },
@@ -315,7 +332,7 @@
   /** Verständliche Feldnamen für die JSON-Dateien. */
   const LABELS = {
     titel: 'Titel', datum: 'Datum', uhrzeit: 'Uhrzeit', ort: 'Ort', beschreibung: 'Beschreibung', hinweis: 'Hinweis', hinweise: 'Hinweise',
-    termine: 'Termine', zeiten: 'Belegungszeiten', anzeige: 'Ansicht auf der Website', tag: 'Wochentag', von: 'Von', bis: 'Bis', art: 'Belegung', gruppe: 'Gruppe', leitung: 'Leitung', plaetze: 'Plätze',
+    termine: 'Termine', zeiten: 'Belegungszeiten', halle: 'Hallentraining', anzeige: 'Ansicht auf der Website', saison_beginn: 'Saisonbeginn', saison_ende: 'Saisonende', tag: 'Wochentag', von: 'Von', bis: 'Bis', art: 'Belegung', gruppe: 'Gruppe', leitung: 'Leitung', plaetze: 'Plätze',
     personen: 'Personen', name: 'Name', funktion: 'Funktion', zustaendig: 'Ansprechpartner für (im Vorstand)', telefon: 'Telefon', email: 'E-Mail', foto: 'Foto',
     vorstand: 'Funktion im Vorstand (leer = nicht im Vorstand)', trainer: 'Trainer-Funktion (leer = kein Trainer)', trainiert: 'Trainiert (Gruppen)',
     kontakt_freigegeben: 'Telefon/E-Mail veröffentlichen (Einverständnis der Person liegt vor)', kinder_jugend: 'Im Kinder- und Jugendtraining tätig (erscheint auf „Kinder & Jugend“)',
@@ -336,7 +353,7 @@
   const VERSTECKT = new Set(['leitung_frei']); // wird über das Feld „Leitung“ mit bearbeitet
   const LANG = /^(beschreibung|antwort|einleitung|anfahrt|beitrag|start_text)$/; // mehrzeilige Felder („text“ siehe unten)
   const BILD = /^(bild|foto|logo|titelbild|cover)$/;
-  const DATUM = /^(datum|bis|mitglieder_stand)$/;
+  const DATUM = /^(datum|bis|mitglieder_stand|saison_beginn|saison_ende)$/;
   const ARTEN = ['Training', 'Freies Spiel', 'Turnier', 'Arbeitseinsatz', 'Veranstaltung', 'Belegt'];
   const WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
   const PLAETZE = [
@@ -431,6 +448,9 @@
     }
     throw new Error('Unbekannte Anfrage');
   }
+  // Seitenbau-Module: Markdown für den Texteditor, Platzbelegung für die Erinnerungen der Startübersicht
+  const MD = await import(`${LIB}/markdown.js`);
+  const TRAINING = await import(`${LIB}/training.js`);
   let alleCache = null; // alle Inhalte für die Vorschau (wird nach dem Speichern neu geholt)
   const alleDateien = async () => (alleCache ??= await api('/__api/alle'));
   const lesen = (p) => api(`/__api/read?path=${encodeURIComponent(p)}`).then((d) => d.text);
@@ -715,13 +735,24 @@
   // Jede Ansicht meldet über setzeSpeichern(), wie sie speichert. Jede Eingabe setzt „geändert“.
   let geaendert = false;
   let speichern = null;
+  /** „geändert“ setzen und unten in der Speicherleiste anzeigen. */
+  function markiereGeaendert(wert) {
+    geaendert = wert;
+    const el = $('[data-status]', main);
+    if (!el) return;
+    el.textContent = wert ? 'Ungespeicherte Änderungen' : 'Alles gespeichert';
+    el.classList.toggle('is-offen', wert);
+  }
+  /** Feste Leiste unten: Speichern, Status, (Handy) Vorschau und ggf. weitere Knöpfe. */
+  const speicherLeiste = (extra = '') =>
+    `<div class="ed-actions ed-actions--fest"><button class="btn btn-primary" type="submit">Speichern</button><span class="ed-status" data-status>Alles gespeichert</span><button class="btn btn-secondary ed-nur-handy" type="button" data-vorschau-handy>Vorschau</button>${extra}</div>`;
   let aktuellerHash = location.hash;
   const setzeSpeichern = (fn) => {
     speichern = fn;
-    geaendert = false;
+    markiereGeaendert(false);
   };
   const beiEingabe = () => {
-    geaendert = true;
+    markiereGeaendert(true);
     aenderung();
   };
   main.addEventListener('input', beiEingabe);
@@ -752,7 +783,7 @@
   async function geheZu(hash) {
     if (hash === location.hash) return;
     if (await fragen()) {
-      geaendert = false;
+      markiereGeaendert(false);
       location.hash = hash;
     }
   }
@@ -769,7 +800,7 @@
       const ziel = location.hash;
       history.replaceState(null, '', aktuellerHash || '#startseite');
       if (await fragen()) {
-        geaendert = false;
+        markiereGeaendert(false);
         history.replaceState(null, '', ziel);
         route();
       }
@@ -821,7 +852,7 @@
   }
   function markiereMenue() {
     const [id, arg] = location.hash.slice(1).split('/');
-    const aktiv = id === 'news' && arg === 'neu' ? 'news-neu' : ALIAS[id] || id || (HANDY.matches ? 'news' : 'startseite');
+    const aktiv = id === 'news' && arg === 'neu' ? 'news-neu' : ALIAS[id] || id || 'start';
     nav.querySelectorAll('button').forEach((x) => x.setAttribute('aria-current', String(x.dataset.id === aktiv)));
   }
   zeichneMenue();
@@ -849,8 +880,8 @@
     aktuellerHash = location.hash;
     setzeSpeichern(null);
     let [id, ...rest] = location.hash.slice(1).split('/');
-    id = ALIAS[id] || id || (HANDY.matches ? 'news' : 'startseite');
-    if (id !== 'news' && !SEITEN[id]) id = 'startseite';
+    id = ALIAS[id] || id || 'start';
+    if (!['news', 'start', 'hilfe', 'verlauf'].includes(id) && !SEITEN[id]) id = 'start';
     markiereMenue();
     main.scrollTop = 0;
     window.scrollTo(0, 0);
@@ -858,12 +889,161 @@
       const arg = decodeURIComponent(rest.join('/'));
       return arg ? newsEditor(arg === 'neu' ? null : arg) : newsListe();
     }
-    return seiteEditor(id);
+    if (id === 'start') return startUebersicht();
+    if (id === 'hilfe') return hilfeSeite();
+    if (id === 'verlauf') return verlaufSeite();
+    return seiteEditor(id, { neu: rest[0] === 'neu' });
   }
   const menueLabel = (id) => MENUE.find((m) => m.id === id)?.label || SEITEN[id]?.label || id;
+
+  // Datum für Menschen: „Do, 20. August 2026“ statt „2026-08-20“
+  const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  function datumDE(iso, mitTag = true) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return String(iso || '');
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return `${mitTag ? WT[d.getDay()] + ', ' : ''}${Number(m[3])}. ${MONATE[Number(m[2]) - 1]} ${m[1]}`;
+  }
   /** Hinweis, wenn am Handy eine große Seite geöffnet wird */
   const handyHinweis = (id) =>
     HANDY.matches && !HANDY_SEITEN.has(id) ? '<p class="ed-handy-hinweis">Diese Seite ist am Handy unübersichtlich – am besten am Tablet oder Computer bearbeiten.</p>' : '';
+
+  // =========================================================================
+  // Übersicht: „Was möchten Sie tun?“ + Erinnerungen aus der Jahresroutine
+  // =========================================================================
+  const KACHELN = [
+    { hash: '#news/neu', titel: 'News schreiben', text: 'Bericht, Ankündigung oder Ergebnisse – mit Fotos' },
+    { hash: '#termine/neu', titel: 'Termin eintragen', text: 'Turnier, Arbeitseinsatz, Feier …' },
+    { hash: '#schnell', titel: 'Hinweis-Banner', text: 'z. B. Winterpause oder „Plätze gesperrt“' },
+    { hash: '#angebote', titel: 'Platzbelegung & Saison', text: 'Trainingszeiten, Saisonbeginn und -ende' },
+    { hash: '#gaestebuch', titel: 'Gästebuch', text: 'Neuen Eintrag übernehmen' },
+    { hash: '#vorstand', titel: 'Personen', text: 'Vorstand und Trainer' },
+  ];
+
+  /** Was steht demnächst an? (Jahresroutine – siehe Anleitungen) */
+  async function erinnerungen() {
+    const t = heute();
+    const jahr = Number(t.slice(0, 4));
+    const monat = Number(t.slice(5, 7));
+    const json = async (p) => JSON.parse(await lesen(p));
+    const [verein, training, termine] = await Promise.all([json('data/verein.json'), json('data/training.json'), json('data/termine.json')]);
+    const liste = [];
+    const saison = TRAINING.istSaison(training, t);
+    if (!saison && (!training.saison_beginn || training.saison_beginn <= t))
+      liste.push({ text: 'Saisonbeginn eintragen, sobald der Termin feststeht – dann zeigt die Website „Die Saison beginnt am …“.', hash: '#angebote' });
+    if (saison && monat >= 9 && (!training.saison_ende || training.saison_ende < training.saison_beginn))
+      liste.push({ text: 'Saisonende eintragen – ab dem Tag danach zeigt die Website „Winterpause“.', hash: '#angebote' });
+    const jahrImTitel = Number((String(training.titel).match(/20\d\d/) || [])[0]);
+    if (saison && jahrImTitel && jahrImTitel < jahr) liste.push({ text: `Überschrift „${training.titel}“ auf ${jahr} ändern und Trainingszeiten prüfen.`, hash: '#angebote' });
+    if (!saison && !(training.halle?.zeiten || []).length) liste.push({ text: 'Hallentraining für Kinder & Jugend eintragen (Tage, Uhrzeiten, Halle).', hash: '#jugend' });
+    const banner = verein.hinweis_banner || {};
+    const bannerAktiv = banner.text && (!banner.bis || banner.bis >= t);
+    if (!saison && !bannerAktiv) liste.push({ text: 'Kein Hinweis-Banner aktiv – ggf. „Winterpause“ als Banner setzen.', hash: '#schnell', leicht: true });
+    if (bannerAktiv && saison && /winter/i.test(banner.text)) liste.push({ text: 'Der Winterpause-Banner ist noch aktiv, obwohl die Saison läuft – Text leeren.', hash: '#schnell' });
+    if (Number(String(verein.mitglieder_stand).slice(0, 4)) < jahr)
+      liste.push({ text: `Mitgliederzahlen aktualisieren (Stand: ${datumDE(verein.mitglieder_stand, false)}).`, hash: '#schnell' });
+    if (!(termine.termine || []).some((x) => String(x.bis || x.datum) >= t)) liste.push({ text: 'Keine kommenden Termine eingetragen.', hash: '#termine/neu' });
+    if (SERVER && sessionStorage.getItem('redaktion-schwach')) liste.unshift({ text: 'Bitte ein eigenes, sicheres Passwort festlegen.', passwort: true });
+    return liste;
+  }
+
+  async function startUebersicht() {
+    const name = ich?.name ? `, ${esc(String(ich.name).split(' ')[0])}` : '';
+    main.innerHTML = `<p class="ed-pfad">Übersicht</p><h1>Guten Tag${name}!</h1><p class="muted">Was möchten Sie tun?</p>
+      <div class="ed-kacheln">${KACHELN.map((k) => `<a class="ed-kachel" href="${k.hash}"><strong>${esc(k.titel)}</strong><span>${esc(k.text)}</span></a>`).join('')}</div>
+      <section class="ed-erinnerungen"><h2>Erinnerungen</h2><p class="muted">Wird geprüft …</p></section>
+      <p class="ed-start-links"><a href="#hilfe">Anleitungen</a>${SERVER ? ' · <a href="#verlauf">Letzte Änderungen</a>' : ''} · Alle Seiten der Website finden Sie links im Menü – aufgebaut wie auf der Website.</p>`;
+    vorschau.keine();
+    const box = $('.ed-erinnerungen', main);
+    try {
+      const liste = await erinnerungen();
+      box.innerHTML = `<h2>Erinnerungen</h2>${
+        liste.length
+          ? `<ul class="ed-todo">${liste
+              .map(
+                (e) =>
+                  `<li${e.leicht ? ' class="is-leicht"' : ''}><span>${esc(e.text)}</span>${e.passwort ? '<button type="button" class="btn btn-small btn-primary" data-pw>Passwort ändern</button>' : `<a class="btn btn-small btn-primary" href="${e.hash}">Jetzt erledigen</a>`}</li>`
+              )
+              .join('')}</ul>`
+          : '<p class="ed-alles-gut">Alles erledigt – zurzeit steht nichts an. ✓</p>'
+      }`;
+      $('[data-pw]', box)?.addEventListener('click', () => passwortDialog());
+    } catch {
+      box.innerHTML = '';
+    }
+  }
+
+  // =========================================================================
+  // Anleitungen
+  // =========================================================================
+  // Texte der Anleitungen: tools/redaktion/anleitungen.json (auch Grundlage der Kurzanleitung als PDF)
+  const REDAKTION_PFAD = SERVER || DEMO ? `${BASIS}/admin` : '/redaktion';
+  async function hilfeSeite() {
+    vorschau.keine();
+    const { anleitungen } = await fetch(`${REDAKTION_PFAD}/anleitungen.json`, { cache: 'no-store' }).then((r) => r.json());
+    main.innerHTML = `<p class="ed-pfad">Hilfe › Anleitungen</p><h1>Anleitungen</h1>
+      <p class="muted">Die wichtigsten Handgriffe Schritt für Schritt. <a href="${REDAKTION_PFAD}/Kurzanleitung-Redaktion.pdf" target="_blank">Kurzanleitung als PDF zum Ausdrucken ↗</a></p>
+      <div class="ed-anleitungen">${anleitungen.map(
+        (a, i) => `<details class="ed-anleitung"${i === 0 ? ' open' : ''}><summary>${esc(a.titel)}</summary><ol>${a.schritte.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>`
+      ).join('')}</div>`;
+  }
+
+  // =========================================================================
+  // Letzte Änderungen (nur online): frühere Fassungen wiederherstellen
+  // =========================================================================
+  const DATEI_NAMEN = {
+    'data/verein.json': 'Vereinsdaten (Banner, Zahlen, Beiträge …)',
+    'data/termine.json': 'Termine',
+    'data/training.json': 'Platzbelegung & Hallentraining',
+    'data/vorstand.json': 'Vorstand & Trainer',
+    'data/gaestebuch.json': 'Gästebuch',
+    'data/faq.json': 'Häufige Fragen',
+    'data/unterstuetzer.json': 'Unterstützer',
+    'data/galerie.json': 'Fotos',
+  };
+  const dateiName = (rel, titel) =>
+    DATEI_NAMEN[rel] || (rel.startsWith('content/news/') ? `News: ${titel || rel.split('/').pop()}` : rel.startsWith('content/seiten/') ? `Seitentext: ${titel || rel.split('/').pop().replace('.md', '')}` : rel);
+
+  async function verlaufSeite() {
+    vorschau.keine();
+    if (!SERVER) {
+      main.innerHTML = `<p class="ed-pfad">Hilfe › Letzte Änderungen</p><h1>Letzte Änderungen</h1>
+        <p class="ed-hinweisbox">${DEMO ? 'In der Testversion wird nichts gespeichert – deshalb gibt es hier keine früheren Fassungen.' : 'In der lokalen Redaktion werden die Änderungen über Git/GitHub Desktop nachverfolgt.'} Auf der echten Website (STRATO) steht hier jede gespeicherte Änderung mit Datum und Name – mit einem Knopf zum Wiederherstellen.</p>`;
+      return;
+    }
+    main.innerHTML = '<p class="ed-pfad">Hilfe › Letzte Änderungen</p><h1>Letzte Änderungen</h1><p class="muted">Wird geladen …</p>';
+    const liste = await api('/__api/verlauf');
+    main.innerHTML = `<p class="ed-pfad">Hilfe › Letzte Änderungen</p><h1>Letzte Änderungen</h1>
+      <p class="muted">Vor jeder Änderung wird automatisch die bisherige Fassung gesichert (12 Monate lang). Mit „Wiederherstellen“ holen Sie diese Fassung zurück – auch gelöschte News.</p>
+      ${
+        liste.length
+          ? `<ul class="ed-verlauf">${liste
+              .map(
+                (v) => `<li><span class="d">${esc(datumDE(v.zeit.slice(0, 10)))}, ${esc(v.zeit.slice(11, 16))} Uhr</span><span><strong>${esc(dateiName(v.datei, v.titel))}</strong><br><span class="muted small">${
+                  v.art === 'geloescht' ? 'gelöscht' : v.art === 'wiederhergestellt' ? 'wiederhergestellt' : 'geändert'
+                }${v.wer ? ` von ${esc(v.wer)}` : ''} – gesichert ist die Fassung davor</span></span><button type="button" class="btn btn-small btn-secondary" data-id="${esc(v.id)}">Wiederherstellen</button></li>`
+              )
+              .join('')}</ul>`
+          : '<p>Noch keine Änderungen.</p>'
+      }`;
+    $('.ed-verlauf', main)?.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-id]');
+      if (!b) return;
+      const v = liste.find((x) => x.id === b.dataset.id);
+      if (!confirm(`„${dateiName(v.datei, v.titel)}“ auf die Fassung vor dem ${datumDE(v.zeit.slice(0, 10), false)}, ${v.zeit.slice(11, 16)} Uhr zurücksetzen?\n\nDie jetzige Fassung wird vorher ebenfalls gesichert.`)) return;
+      b.disabled = true;
+      try {
+        await api('/__api/wiederherstellen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: v.id }) });
+        alleCache = null;
+        await nachDemSpeichern('Wiederhergestellt');
+        verlaufSeite();
+      } catch (err) {
+        toast(err.message, true);
+        b.disabled = false;
+      }
+    });
+  }
 
   // =========================================================================
   // News
@@ -873,7 +1053,7 @@
     main.innerHTML = `<p class="ed-pfad">Website › News</p><h1>News</h1><p class="muted">${files.length} Beiträge. Die News-Seite zeigt die letzten 8 Jahre, ältere Beiträge wandern automatisch ins Archiv.</p>
       <div class="ed-bar"><input class="ed-search" type="search" placeholder="Suchen …" aria-label="News durchsuchen"><a class="btn btn-primary" href="#news/neu">+ Neuer Beitrag</a><button class="btn btn-secondary ed-nur-handy" type="button" data-vorschau-handy>Vorschau</button></div>
       <ul class="ed-list">${files
-        .map((f) => `<li><button type="button" data-p="${esc(f.path)}"><span class="d">${esc(f.date)}</span><span>${esc(f.title)}</span>${f.entwurf ? '<span class="ed-tag">Entwurf</span>' : '<span></span>'}</button></li>`)
+        .map((f) => `<li><button type="button" data-p="${esc(f.path)}"><span class="d">${esc(datumDE(f.date))}</span><span>${esc(f.title)}</span>${f.entwurf ? '<span class="ed-tag">Entwurf</span>' : '<span></span>'}</button></li>`)
         .join('')}</ul>`;
     main.querySelector('.ed-list').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-p]');
@@ -892,27 +1072,23 @@
     const { data, body } = pfad ? parse(await lesen(pfad)) : { data: { title: '', date: heute() }, body: '' };
     main.innerHTML = `<p class="ed-pfad"><a href="#news">Website › News</a> › ${pfad ? 'Beitrag bearbeiten' : 'Neuer Beitrag'}</p><h1>${pfad ? 'Beitrag bearbeiten' : 'Neuer Beitrag'}</h1>
       <form class="ed-form">
-        <label class="ed-field"><span>Überschrift</span><input name="title" required value="${esc(data.title)}"></label>
-        <div class="ed-row">
+        <div class="ed-row ed-row--titel">
+          <label class="ed-field"><span>Überschrift</span><input name="title" required value="${esc(data.title)}" placeholder="z. B. Saisoneröffnung 2027"></label>
           <label class="ed-field"><span>Datum</span><input type="date" name="date" required value="${esc(String(data.date).slice(0, 10))}"></label>
-          <label class="ed-field"><span>Titelbild (optional)</span><span class="ed-inline"><input name="bild" value="${esc(data.bild || '')}" placeholder="leer = erstes Foto im Text"><button type="button" class="btn btn-small btn-secondary" data-upload="bild">Hochladen</button></span></label>
         </div>
-        <label class="ed-field"><span>Kurztext für die Übersicht (optional)</span><input name="kurztext" value="${esc(data.kurztext || '')}"><small>Leer lassen = wird automatisch aus dem Text erzeugt.</small></label>
-        <div class="ed-row">
-          <label class="ed-check"><input type="checkbox" name="entwurf" ${data.entwurf ? 'checked' : ''}> Entwurf (noch nicht veröffentlichen)</label>
+        ${textEditor(body)}
+        <label class="ed-check"><input type="checkbox" name="entwurf" ${data.entwurf ? 'checked' : ''}> Entwurf – noch nicht veröffentlichen</label>
+        <details class="ed-mehr"><summary>Weitere Angaben (optional)</summary><div class="ed-form">
+          <label class="ed-field"><span>Titelbild</span><span class="ed-inline"><input name="bild" value="${esc(data.bild || '')}" placeholder="leer = erstes Foto im Text"><button type="button" class="btn btn-small btn-secondary" data-upload="bild">Hochladen</button></span></label>
+          <label class="ed-field"><span>Kurztext für die Übersicht</span><input name="kurztext" value="${esc(data.kurztext || '')}"><small>Leer lassen = wird automatisch aus dem Text erzeugt.</small></label>
           <label class="ed-check"><input type="checkbox" name="album" ${data.album === false ? '' : 'checked'}> Fotos auch im Fotoalbum zeigen (ab 3 Fotos)</label>
           ${
             data.ungefaehr
               ? `<label class="ed-check"><input type="checkbox" name="ungefaehr" checked> Datum nur ungefähr bekannt <small class="muted">(übernommener Altbeitrag – es wird nur „Monat Jahr“ angezeigt)</small></label>`
               : ''
           }
-        </div>
-        ${textEditor(body)}
-        <div class="ed-actions ed-actions--fest">
-          <button class="btn btn-primary" type="submit">Speichern</button>
-          <button class="btn btn-secondary ed-nur-handy" type="button" data-vorschau-handy>Vorschau</button>
-          ${pfad ? '<button class="btn btn-danger" type="button" data-delete>Löschen</button>' : ''}
-        </div>
+        </div></details>
+        ${speicherLeiste(pfad ? '<button class="btn btn-danger" type="button" data-delete>Beitrag löschen</button>' : '')}
       </form>`;
     const form = $('form', main);
     initTextEditor(form);
@@ -943,7 +1119,9 @@
       url: () => `/news/${slug(form.title.value.trim()) || 'beitrag'}/`,
       dateien: () => {
         const { ziel, text } = stand();
-        const d = { [ziel]: text.replace(/^entwurf: true\n/m, '') };
+        let t = text.replace(/^entwurf: true\n/m, '');
+        if (!form.title.value.trim()) t = t.replace(/^---\n/, '---\ntitle: "(Überschrift fehlt noch)"\n');
+        const d = { [ziel]: t };
         if (pfad && pfad !== ziel) d[pfad] = null;
         return d;
       },
@@ -954,13 +1132,13 @@
       const { ziel, text } = stand();
       try {
         await schreiben(ziel, text, pfad);
-        geaendert = false;
+        markiereGeaendert(false);
         await nachDemSpeichern();
         if (ziel !== pfad) {
           pfad = ziel;
           history.replaceState(null, '', `#news/${encodeURIComponent(ziel)}`);
           aktuellerHash = location.hash;
-          if (!form.querySelector('[data-delete]')) form.querySelector('.ed-actions').insertAdjacentHTML('beforeend', '<button class="btn btn-danger" type="button" data-delete>Löschen</button>');
+          if (!form.querySelector('[data-delete]')) form.querySelector('.ed-actions').insertAdjacentHTML('beforeend', '<button class="btn btn-danger" type="button" data-delete>Beitrag löschen</button>');
           bindeLoeschen();
         }
         return true;
@@ -979,7 +1157,7 @@
         if (!confirm(`„${form.title.value}“ wirklich löschen?`)) return;
         await api(`/__api/delete?path=${encodeURIComponent(pfad)}`, { method: 'POST' });
         alleCache = null;
-        geaendert = false;
+        markiereGeaendert(false);
         await nachDemSpeichern('Beitrag gelöscht.');
         location.hash = 'news';
       });
@@ -996,7 +1174,7 @@
     trainerNamen = (Array.isArray(v.trainer) ? v.trainer : (v.personen || []).filter((p) => p.trainer)).map((p) => p.name);
   }
 
-  async function seiteEditor(id) {
+  async function seiteEditor(id, opts = {}) {
     const def = SEITEN[id];
     const label = menueLabel(id);
     // Jede Datei nur einmal laden – mehrere Bausteine können dieselbe Datei bearbeiten (z. B. Vereinsdaten)
@@ -1029,17 +1207,32 @@
         const box = document.createElement('div');
         box.className = 'ed-form';
         if (b.felder) {
+          // Selten geänderte Einstellungen kommen in einen zugeklappten Bereich
+          let selten = null;
+          if (b.selten?.length) {
+            selten = document.createElement('details');
+            selten.className = 'ed-mehr ed-selten';
+            selten.innerHTML = '<summary>Einstellungen (selten nötig)</summary><div class="ed-form"></div>';
+          }
           for (const k of b.felder) {
             if (!(k in d)) d[k] = ''; // neues Feld (z. B. bei älteren Dateien) – wird beim Speichern ergänzt
-            box.appendChild(feld(d[k], k, (v) => (d[k] = v), d));
+            const f = feld(d[k], k, (v) => (d[k] = v), d);
+            if (selten && b.selten.includes(k)) $('.ed-form', selten).appendChild(f);
+            else box.appendChild(f);
+          }
+          if (selten) {
+            box.appendChild(selten);
+            selten.addEventListener('toggle', () => selten.open && wachse(selten));
           }
         } else box.appendChild(feld(d, null, (v) => Object.assign(d, v)));
         sec.appendChild(box);
       }
       form.appendChild(sec);
     }
-    form.insertAdjacentHTML('beforeend', '<div class="ed-actions ed-actions--fest"><button class="btn btn-primary" type="submit">Speichern</button><button class="btn btn-secondary ed-nur-handy" type="button" data-vorschau-handy>Vorschau</button><span class="muted small ed-nur-gross">Änderungen sehen Sie sofort rechts in der Vorschau.</span></div>');
+    form.insertAdjacentHTML('beforeend', speicherLeiste());
     requestAnimationFrame(() => wachse(form));
+    // „Termin eintragen“ aus der Übersicht: gleich einen neuen, leeren Termin oben öffnen
+    if (opts.neu) requestAnimationFrame(() => $('[data-add]', form)?.click());
 
     // Klick/Fokus in einen Baustein → in der Vorschau an die passende Stelle springen
     form.addEventListener('focusin', (e) => {
@@ -1068,7 +1261,7 @@
           await schreiben(p, text);
           dateien[p].original = text;
         }
-        geaendert = false;
+        markiereGeaendert(false);
         await nachDemSpeichern();
         // Sortierte Reihenfolge (Termine, Trainingszeiten) sofort anzeigen
         if (dateien['data/termine.json'] || dateien['data/training.json']) seiteEditor(id);
@@ -1088,8 +1281,9 @@
   /** Termine nach Datum, Trainingszeiten nach Wochentag + Uhrzeit sortieren. */
   function sortiert(pfad, daten) {
     if (pfad === 'data/termine.json' && Array.isArray(daten.termine)) daten.termine.sort((x, y) => String(x.datum).localeCompare(String(y.datum)));
-    if (pfad === 'data/training.json' && Array.isArray(daten.zeiten))
-      daten.zeiten.sort((x, y) => WOCHENTAGE.indexOf(x.tag) - WOCHENTAGE.indexOf(y.tag) || String(x.von).localeCompare(String(y.von)));
+    const nachTag = (x, y) => WOCHENTAGE.indexOf(x.tag) - WOCHENTAGE.indexOf(y.tag) || String(x.von).localeCompare(String(y.von));
+    if (pfad === 'data/training.json' && Array.isArray(daten.zeiten)) daten.zeiten.sort(nachTag);
+    if (pfad === 'data/training.json' && Array.isArray(daten.halle?.zeiten)) daten.halle.zeiten.sort(nachTag);
     return daten;
   }
 
@@ -1112,49 +1306,31 @@
   }
 
   // =========================================================================
-  // Texteditor mit Werkzeugleiste
+  // Texteditor „wie in Word“ (tools/redaktion/texteditor.js)
   // =========================================================================
+  // Im Formular steht ein verstecktes Textfeld [data-md] mit dem Markdown – der Editor hält es aktuell.
   function textEditor(text) {
-    return `<div class="ed-field"><span>Text</span>
-      <div class="ed-toolbar" role="toolbar" aria-label="Formatierung">
-        <button type="button" data-fmt="bold" title="Fett"><b>B</b></button>
-        <button type="button" data-fmt="italic" title="Kursiv"><i>I</i></button>
-        <button type="button" data-fmt="h2" title="Zwischenüberschrift">Überschrift</button>
-        <button type="button" data-fmt="list" title="Aufzählung">• Liste</button>
-        <button type="button" data-fmt="link" title="Link">Link</button>
-        <button type="button" data-fmt="img" title="Bild(er) hochladen und einfügen">Bilder</button>
-        <button type="button" data-fmt="pdf" title="PDF hochladen und einfügen">PDF</button>
-        <button type="button" data-fmt="alert" title="Hinweisbox">Hinweisbox</button>
-      </div>
-      <textarea class="ed-text" data-md spellcheck="true" lang="de">${esc(text)}</textarea>
-      <small>Tipp: Mehrere Bilder direkt hintereinander (ohne Text dazwischen) werden automatisch zur Bildergalerie – ab 3 Fotos auch zum Album im Fotoalbum.</small>
+    return `<div class="ed-field ed-textfeld"><span>Text</span>
+      <div class="te-box"></div>
+      <textarea data-md hidden>${esc(text)}</textarea>
+      <small>Schreiben Sie einfach los – wie in Word. Mehrere Fotos in einem Baustein werden zur Galerie, ab 3 Fotos auch zum Album im Fotoalbum.</small>
     </div>`;
   }
 
-  /** Werkzeugleiste anbinden. nachher(wert) wird nach Einfügungen aufgerufen. */
+  /** Editor im Container starten. nachher(markdown) wird bei jeder Änderung aufgerufen. */
   function initTextEditor(container, nachher = () => {}) {
     const ta = $('[data-md]', container);
-    const insert = (before, after = '', placeholder = '') => {
-      const { selectionStart: s, selectionEnd: e, value } = ta;
-      const sel = value.slice(s, e) || placeholder;
-      ta.setRangeText(before + sel + after, s, e, 'end');
-      ta.focus();
-      nachher(ta.value);
-      beiEingabe();
-    };
-    container.querySelector('.ed-toolbar').addEventListener('click', (ev) => {
-      const fmt = ev.target.closest('[data-fmt]')?.dataset.fmt;
-      if (fmt === 'bold') insert('**', '**', 'fetter Text');
-      if (fmt === 'italic') insert('_', '_', 'kursiver Text');
-      if (fmt === 'h2') insert('\n## ', '\n', 'Zwischenüberschrift');
-      if (fmt === 'list') insert('\n- ', '\n- \n', 'Punkt');
-      if (fmt === 'link') {
-        const url = prompt('Adresse des Links (z. B. https://… oder /termine/):');
-        if (url) insert('[', `](${url})`, 'Linktext');
-      }
-      if (fmt === 'alert') insert('\n> [!WICHTIG] ', '\n> Text der Hinweisbox\n', 'Überschrift');
-      if (fmt === 'img') waehleDatei('image/*', (url, file) => insert(`![${file.name.replace(/\.[^.]+$/, '')}](${url}) `), true);
-      if (fmt === 'pdf') waehleDatei('application/pdf', (url, file) => insert(`\n- [${file.name.replace(/\.[^.]+$/, '')}](${url})\n`));
+    const box = $('.te-box', container);
+    window.RedaktionTexteditor.erstelle(box, {
+      md: ta.value,
+      renderMarkdown: MD.renderMarkdown,
+      basis: BASIS,
+      waehleDatei,
+      toast,
+      beiAenderung: (md) => {
+        ta.value = md;
+        nachher(md);
+      },
     });
   }
 
@@ -1168,7 +1344,7 @@
       for (const file of input.files) {
         try {
           fertig(await hochladen(file), file);
-          geaendert = true;
+          markiereGeaendert(true);
           toast(`„${file.name}“ hochgeladen ✓`);
         } catch (err) {
           toast(err.message, true);
@@ -1191,7 +1367,7 @@
   function eintragTitel(item, i) {
     if (typeof item !== 'object' || !item) return String(item || `Eintrag ${i + 1}`);
     if (item.tag) return `${item.tag} ${item.von ? `${item.von}–${item.bis}` : 'ganztags'} · ${item.gruppe || item.art || 'neue Belegung'}`;
-    if ('datum' in item && 'titel' in item) return `${item.datum || 'ohne Datum'} · ${item.titel || 'neuer Termin'}`;
+    if ('datum' in item && 'titel' in item) return `${item.datum ? datumDE(item.datum) : 'Datum fehlt'} · ${item.titel || 'neuer Termin'}`;
     if ('gruppe' in item && 'betrag' in item) return `${item.gruppe || 'neue Gruppe'} · ${item.betrag} €`;
     if ('name' in item && ('vorstand' in item || 'trainer' in item)) return personTitel(item);
     return item.titel || item.name || item.frage || (item.text ? String(item.text).slice(0, 60) : '') || `Eintrag ${i + 1} (neu)`;
@@ -1211,6 +1387,11 @@
     if (key === 'gruppe' && parent && 'tag' in parent) return ['Gruppe', 'z. B. „Kindertraining“ – nur in der ausführlichen Ansicht sichtbar.'];
     if (key === 'leitung' && parent && 'tag' in parent) return ['Verantwortlich', 'Nur in der ausführlichen Ansicht sichtbar.'];
     if (key === 'art' && parent && 'tag' in parent) return ['Art der Belegung', 'In der anonymen Ansicht steht nur dies (und die Zahl belegter Plätze).'];
+    if (key === 'ort' && parent && 'zeiten' in parent) return ['Halle / Ort', 'z. B. „Turnhalle Grundschule …, Straße“ – nur in der ausführlichen Ansicht sichtbar.'];
+    if (key === 'titel' && parent && 'ort' in parent && 'zeiten' in parent) return ['Überschrift', 'z. B. „Hallentraining Winter 2026/27“'];
+    if (key === 'zeiten' && parent && 'ort' in parent && 'titel' in parent) return ['Hallenzeiten', ''];
+    if (key === 'saison_beginn') return ['Saisonbeginn (Freiluft)', 'Sobald der Termin feststeht, eintragen – dann zeigt die Website in der Winterpause „Die Saison beginnt am …“. Leer = „wird rechtzeitig bekannt gegeben“.'];
+    if (key === 'saison_ende') return ['Saisonende (Freiluft)', 'Ab dem Tag danach zeigt die Website „Winterpause“ statt des Wochenplans für heute.'];
     if (key === 'anzeige') return ['Ansicht auf der Website', 'Ausführlich: mit Gruppen und Verantwortlichen (wie früher). Anonym: nur, wann wie viele Plätze belegt sind – Trainingszeiten werden zusammengerechnet, die Kinder-Trainingszeiten verschwinden von „Kinder & Jugend“.'];
     if (key === 'verwendungszweck') return ['Verwendungszweck', 'Teile in geschweiften Klammern (z. B. {Jahr}, {Vorname Nachname}) erscheinen als Platzhalter zum Ausfüllen.'];
     if (key === 'hinweis' && parent && 'betrag' in parent) return ['Zusatz (optional)', 'Kurzer Hinweis zur Gruppe, z. B. „bis zu 50 € zurück für Arbeitsstunden“'];
@@ -1228,7 +1409,7 @@
       wrap.className = key ? 'ed-group' : 'ed-form';
       if (key) wrap.insertAdjacentHTML('afterbegin', `<span class="ed-group-label">${esc(label)}</span>`);
       // Trainingszeit: zusammengehörige Felder nebeneinander
-      const istTraining = 'tag' in wert && 'plaetze' in wert;
+      const istTraining = 'tag' in wert && 'von' in wert; // Platzbelegung und Hallenzeiten: Tag/Uhrzeit in einer Zeile
       let row = null;
       for (const k of Object.keys(wert)) {
         if (VERSTECKT.has(k)) continue;
@@ -1254,11 +1435,19 @@
       const obenKnopf = wert.length > 3 ? '<p class="ed-add-oben"><button type="button" class="btn btn-small btn-secondary" data-add>+ Hinzufügen</button></p>' : '';
       wrap.innerHTML = `<span>${esc(label)}</span>${extra ? `<small>${esc(extra[1])}</small>` : ''}${obenKnopf}<div class="ed-items${kompakt ? ' ed-items--kompakt' : ''}"></div><p><button type="button" class="btn btn-small btn-secondary" data-add>+ Hinzufügen</button></p>`;
       const items = $('.ed-items', wrap);
+      // Termine: kommende oben (nächster zuerst), vergangene unten zugeklappt. Reihenfolge in der Datei
+      // ist egal – beim Speichern wird nach Datum sortiert. Pfeile ↑↓ braucht es dort deshalb nicht.
+      const istTermine = key === 'termine' && parent && 'hinweis' in parent;
+      const vorbei = (t) => !!(t?.bis || t?.datum) && String(t.bis || t.datum) < heute();
+      let vergangenOffen = false;
       // offen = Indizes der aufgeklappten Einträge – bleibt beim Verschieben erhalten
       let offen = new Set();
+      let els = []; // die angezeigten Einträge (Element ↔ Index in der Liste)
       const merkeOffen = () => {
         offen = new Set();
-        [...items.children].forEach((d, i) => d.open && offen.add(i));
+        els.forEach((d) => d.open && offen.add(Number(d.dataset.i)));
+        const v = $(':scope > .ed-vergangen', items);
+        if (v) vergangenOffen = v.open;
       };
       const tausche = (a, b) => {
         merkeOffen();
@@ -1269,14 +1458,29 @@
         offen.delete(b);
         if (oa) offen.add(b);
         if (ob) offen.add(a);
-        geaendert = true;
+        markiereGeaendert(true);
         render();
         aenderung();
       };
-      const werkzeuge = '<span class="ed-item-tools"><button type="button" title="Nach oben" data-up>↑</button><button type="button" title="Nach unten" data-down>↓</button><button type="button" title="Entfernen" data-del>✕</button></span>';
+      const werkzeuge = istTermine
+        ? '<span class="ed-item-tools"><button type="button" title="Entfernen" data-del>✕</button></span>'
+        : '<span class="ed-item-tools"><button type="button" title="Nach oben" data-up>↑</button><button type="button" title="Nach unten" data-down>↓</button><button type="button" title="Entfernen" data-del>✕</button></span>';
+      const reihenfolge = () => {
+        const idx = wert.map((_, i) => i);
+        if (!istTermine) return idx;
+        const d = (i) => String(wert[i]?.datum || '');
+        const kommend = idx.filter((i) => !vorbei(wert[i])).sort((a, b) => d(a).localeCompare(d(b)));
+        const alt = idx.filter((i) => vorbei(wert[i])).sort((a, b) => d(b).localeCompare(d(a)));
+        return [...kommend, ...alt];
+      };
       const render = () => {
         items.innerHTML = '';
-        wert.forEach((item, i) => {
+        els = [];
+        let vergangenBox = null;
+        const anzahlAlt = istTermine ? wert.filter(vorbei).length : 0;
+        if (istTermine && !wert.some((t) => !vorbei(t))) items.insertAdjacentHTML('beforeend', '<p class="muted small">Keine kommenden Termine eingetragen.</p>');
+        reihenfolge().forEach((i) => {
+          const item = wert[i];
           let d;
           const inner = feld(item, null, (v) => (wert[i] = v), wert); // Einträge brauchen keine eigene Beschriftung
           if (kompakt) {
@@ -1299,12 +1503,25 @@
             d.addEventListener('toggle', () => d.open && wachse(d));
           }
           // Klick auf ↑ ↓ ✕ darf den Eintrag nicht auf- oder zuklappen
-          $('[data-up]', d).onclick = (e) => {
+          d.dataset.i = i;
+          els.push(d);
+          if (istTermine && vorbei(item)) {
+            if (!vergangenBox) {
+              const v = document.createElement('details');
+              v.className = 'ed-vergangen';
+              v.open = vergangenOffen;
+              v.innerHTML = `<summary>Vergangene Termine (${anzahlAlt})</summary><div class="ed-items"></div>`;
+              items.appendChild(v);
+              vergangenBox = $('.ed-items', v);
+            }
+            vergangenBox.appendChild(d);
+          } else items.appendChild(d);
+          if ($('[data-up]', d)) $('[data-up]', d).onclick = (e) => {
             e.preventDefault();
             e.stopPropagation();
             if (i > 0) tausche(i, i - 1);
           };
-          $('[data-down]', d).onclick = (e) => {
+          if ($('[data-down]', d)) $('[data-down]', d).onclick = (e) => {
             e.preventDefault();
             e.stopPropagation();
             if (i < wert.length - 1) tausche(i, i + 1);
@@ -1316,11 +1533,10 @@
             merkeOffen();
             wert.splice(i, 1);
             offen = new Set([...offen].filter((x) => x !== i).map((x) => (x > i ? x - 1 : x)));
-            geaendert = true;
+            markiereGeaendert(true);
             render();
             aenderung();
           };
-          items.appendChild(d);
         });
         requestAnimationFrame(() => wachse(items));
       };
@@ -1333,7 +1549,9 @@
         // Gästebuch & Alben: neueste oben. Termine/Trainingszeiten (werden beim Speichern ohnehin sortiert):
         // dort einfügen, wo der Knopf ist. Sonst unten anhängen.
         const oben = ['eintraege', 'alben'].includes(key) || (knopfOben && ['termine', 'zeiten'].includes(key));
-        const neu = vorlage !== undefined ? leer(vorlage) : '';
+        // Leere Liste ohne Vorlage: bekannte Formate vorgeben
+        const LEER = key === 'zeiten' && parent && 'ort' in parent ? { tag: 'Montag', von: '', bis: '', gruppe: '', leitung: '', leitung_frei: '', hinweis: '' } : '';
+        const neu = vorlage !== undefined ? leer(vorlage) : LEER;
         merkeOffen();
         if (oben) {
           wert.unshift(neu);
@@ -1342,10 +1560,11 @@
           wert.push(neu);
           offen.add(wert.length - 1);
         }
-        geaendert = true;
+        markiereGeaendert(true);
         render();
         aenderung();
-        const neuEl = items.children[oben ? 0 : wert.length - 1];
+        const neuIndex = oben ? 0 : wert.length - 1;
+        const neuEl = els.find((x) => Number(x.dataset.i) === neuIndex);
         neuEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         neuEl?.querySelector('input, textarea, select')?.focus({ preventScroll: true });
       };

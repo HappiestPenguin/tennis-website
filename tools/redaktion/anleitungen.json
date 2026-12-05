@@ -1,0 +1,59 @@
+{
+  "hinweis": "Anleitungen für die Redaktion – erscheinen unter „Anleitungen“ und in der Kurzanleitung (PDF: python3 scripts/kurzanleitung.py).",
+  "anleitungen": [
+    {
+      "titel": "News schreiben",
+      "schritte": [
+        "Links „News“ (oder in der Übersicht „News schreiben“) → „+ Neuer Beitrag“.",
+        "Überschrift und Datum eintragen, dann einfach losschreiben – wie in Word. Fett, Liste, Link und Zwischenüberschrift über die Knöpfe oben.",
+        "Fotos: „+ Fotos“ – mehrere auf einmal auswählen. Sie erscheinen als Galerie, ab 3 Fotos auch im Fotoalbum. Mit „Bearbeiten“ am Foto-Baustein: Beschreibung, Reihenfolge, entfernen.",
+        "Rechts sehen Sie sofort, wie es auf der Website aussieht.",
+        "„Speichern“ – fertig. Noch nicht fertig? Häkchen bei „Entwurf“ setzen, dann ist der Beitrag nicht öffentlich."
+      ]
+    },
+    {
+      "titel": "Termin eintragen",
+      "schritte": [
+        "In der Übersicht „Termin eintragen“ (oder links „Termine“ → „+ Hinzufügen“).",
+        "Datum, Uhrzeit (optional), Titel und Ort eintragen.",
+        "„Speichern“. Die Termine werden automatisch nach Datum sortiert; vergangene wandern nach unten und erscheinen auf der Website unter „Vergangene Termine“.",
+        "Tipp: Mitglieder können den Kalender abonnieren – neue Termine landen dann von selbst auf ihrem Handy."
+      ]
+    },
+    {
+      "titel": "Hinweis-Banner (z. B. Winterpause, Plätze gesperrt)",
+      "schritte": [
+        "In der Übersicht „Hinweis-Banner“.",
+        "Text eintragen, optional eine Seite als Link auswählen und ein Datum bei „Bis“ – danach verschwindet der Banner von selbst.",
+        "Banner entfernen: Text leeren und speichern."
+      ]
+    },
+    {
+      "titel": "Fotos und PDFs",
+      "schritte": [
+        "Im Text: „+ Fotos“ bzw. „+ PDF“ – die Datei wird hochgeladen und an der Stelle eingefügt, an der der Cursor steht.",
+        "Erlaubt sind JPG, PNG, WebP, GIF und PDF bis 15 MB. Große Handyfotos sind kein Problem.",
+        "Bitte nur Fotos von Personen, die einverstanden sind (Einwilligung steht im Aufnahmeantrag)."
+      ]
+    },
+    {
+      "titel": "Jahresroutine",
+      "schritte": [
+        "Januar: Mitgliederzahlen aktualisieren (Übersicht → Hinweis-Banner & Mitgliederzahlen).",
+        "Sobald bekannt: Saisonbeginn eintragen (Training & Mitgliedschaft → Platzbelegung).",
+        "Vor Saisonbeginn: Trainingszeiten und Überschrift „Platzbelegung 20xx“ anpassen, Winterpause-Banner entfernen.",
+        "Saisonende: Saisonende eintragen und Winterpause-Banner setzen.",
+        "Vor dem Winter: Hallentraining für Kinder & Jugend eintragen (Kinder & Jugend → Hallentraining).",
+        "Die Übersicht erinnert Sie automatisch an diese Punkte."
+      ]
+    },
+    {
+      "titel": "Etwas ist schiefgegangen?",
+      "schritte": [
+        "Noch nicht gespeichert: einfach die Seite wechseln und „Verwerfen“ wählen.",
+        "Schon gespeichert: links „Letzte Änderungen“ – dort lässt sich jede frühere Fassung mit einem Klick wiederherstellen.",
+        "Passwort vergessen: beim Webmaster melden (webmaster@bsg-tennis.de), der setzt einen neuen Zugang."
+      ]
+    }
+  ]
+}

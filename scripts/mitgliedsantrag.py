@@ -75,27 +75,19 @@ def absatz(c, text, x, y, breite, stil=normal):
     return y - h
 
 
-def logo(c, x, y, d):
-    """Vereinslogo (Tennisball) wie auf der Website, x/y = Mittelpunkt."""
-    r = d / 2
-    c.setFillColor(SAND)
-    c.circle(x, y, r, stroke=0, fill=1)
-    c.setStrokeColor(PAPIER)
-    c.setLineWidth(d * 0.065)
-    c.setLineCap(1)
-    s = d / 40  # SVG-Koordinaten 0–40
-    def P(px, py):
-        return x + (px - 20) * s, y - (py - 20) * s
-    p = c.beginPath()
-    p.moveTo(*P(6.5, 11.5)); p.curveTo(*P(12.5, 13.8), *P(16.2, 19.9), *P(15.3, 26.8))
-    p.moveTo(*P(33.5, 28.5)); p.curveTo(*P(27.5, 26.2), *P(23.8, 20.1), *P(24.7, 13.2))
-    c.drawPath(p, stroke=1, fill=0)
+WAPPEN = Path(__file__).with_name('wappen-hell.png'), Path(__file__).with_name('wappen-dunkel.png')
+
+
+def logo(c, x, y, d, hell=True):
+    """Wappen der BSG Stahl (weiß auf Grün oder grün auf hell), x/y = Mittelpunkt, d = Breite."""
+    h = d * 165 / 174
+    c.drawImage(str(WAPPEN[0 if hell else 1]), x - d / 2, y - h / 2, d, h, mask='auto')
 
 
 def kopf(c, titel, untertitel):
     c.setFillColor(GRUEN)
     c.rect(0, H - 30 * mm, B, 30 * mm, stroke=0, fill=1)
-    logo(c, RAND + 7 * mm, H - 15 * mm, 14 * mm)
+    logo(c, RAND + 8 * mm, H - 15 * mm, 18 * mm)
     c.setFillColor(white)
     c.setFont(TITEL, 12.5)
     c.drawString(RAND + 18 * mm, H - 13.5 * mm, 'BSG Stahl Eisenhüttenstadt e.V.')
@@ -244,9 +236,9 @@ def seite1(c):
     box_h = 25 * mm
     c.roundRect(RAND, y - box_h, BREITE, box_h, 2 * mm, stroke=1, fill=1)
     yy = absatz(c, (
-        '<b>Einwilligung zur Veröffentlichung von Fotos</b> (freiwillig): Ich bin einverstanden, dass Fotos von Vereinsveranstaltungen, '
-        'auf denen ich bzw. mein Kind zu erkennen bin/ist, auf der Website des Vereins, im Aushang und in vereinseigenen Medien '
-        'veröffentlicht werden. Namen werden bei Minderjährigen höchstens mit Vornamen genannt. Die Einwilligung kann jederzeit ohne '
+        '<b>Einwilligung zur Veröffentlichung von Fotos und Namen</b> (freiwillig): Ich bin einverstanden, dass Fotos von Vereinsveranstaltungen, '
+        'auf denen ich bzw. mein Kind zu erkennen bin/ist, sowie Vor- und Nachname (z. B. bei Turnierergebnissen und Berichten) auf der Website '
+        'des Vereins, im Aushang und in vereinseigenen Medien veröffentlicht werden. Die Einwilligung kann jederzeit ohne '
         'Angabe von Gründen widerrufen werden; aus einer Ablehnung entstehen keine Nachteile.'
     ), RAND + 3 * mm, y - 2.5 * mm, BREITE - 6 * mm, klein)
     kaestchen(c, 'fotos_ja', RAND + 3 * mm, yy - 6.5 * mm, 'Fotos: ja')
@@ -256,7 +248,7 @@ def seite1(c):
     kaestchen(c, 'fotos_nein', RAND + 62 * mm, yy - 6.5 * mm, 'Fotos: nein')
     c.setFillColor(TINTE)
     c.setFont(TEXT_FETT, 9.4)
-    c.drawString(RAND + 68.5 * mm, yy - 5.5 * mm, 'Nein, bitte keine Fotos von mir / meinem Kind.')
+    c.drawString(RAND + 68.5 * mm, yy - 5.5 * mm, 'Nein, bitte keine Fotos und Namen veröffentlichen.')
     y -= box_h + 5 * mm
 
     # 4 Unterschriften ---------------------------------------------------------
@@ -301,7 +293,7 @@ def seite2(c):
          'Wir verarbeiten die Angaben aus diesem Antrag (Name, Anschrift, Geburtsdatum, Kontaktdaten, Beitragsgruppe) sowie Angaben zu Beitragszahlungen und '
          'Arbeitsstunden. Zweck ist die Begründung und Durchführung der Mitgliedschaft: Mitglieder- und Beitragsverwaltung, Organisation von Training, '
          'Turnieren und Spielbetrieb sowie Einladungen und Vereinsinformationen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft); '
-         'für gesetzliche Aufbewahrungspflichten Art. 6 Abs. 1 lit. c DSGVO. Die Veröffentlichung von Fotos erfolgt nur mit Ihrer Einwilligung '
+         'für gesetzliche Aufbewahrungspflichten Art. 6 Abs. 1 lit. c DSGVO. Die Veröffentlichung von Fotos und Namen erfolgt nur mit Ihrer Einwilligung '
          '(Art. 6 Abs. 1 lit. a DSGVO).'),
         ('Wer erhält die Daten?',
          'Innerhalb des Vereins nur die Personen, die sie für ihre Aufgabe benötigen (Abteilungsvorstand, Kassenwart, Trainer, Geschäftsstelle des Hauptvereins). '
@@ -326,7 +318,7 @@ def seite2(c):
     # Kontaktkasten
     c.setFillColor(GRUEN_HELL)
     c.roundRect(RAND, y - 22 * mm, BREITE, 22 * mm, 2.5 * mm, stroke=0, fill=1)
-    logo(c, RAND + 11 * mm, y - 11 * mm, 12 * mm)
+    logo(c, RAND + 11 * mm, y - 11 * mm, 13 * mm, hell=False)
     c.setFillColor(GRUEN)
     c.setFont(TITEL, 11)
     c.drawString(RAND + 21 * mm, y - 8.5 * mm, 'Fragen zur Mitgliedschaft?')

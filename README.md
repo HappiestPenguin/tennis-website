@@ -30,6 +30,14 @@ Alle Inhalte der alten Seite sind übernommen: 115 News seit 2012, Fotoalbum, Tu
 
 **Bedienidee:** Das Menü der Redaktion ist aufgebaut wie das Menü der Website (Startseite, News, Termine, Training & Mitgliedschaft, Verein › …). Wer auf der Website etwas ändern möchte, findet es unter demselben Namen – mit allen Bausteinen dieser Seite in derselben Reihenfolge (z. B. bei „Training & Mitgliedschaft“: Platzbelegung, Text, häufige Fragen). Rechts zeigt eine **Live-Vorschau die echte Seite** mit den noch nicht gespeicherten Änderungen (umschaltbar Computer/Handy); ein Klick in einen Baustein springt dort an die passende Stelle. Manche Angaben erscheinen auf mehreren Seiten (z. B. Beiträge auf Startseite und Satzung) – sie lassen sich an jeder dieser Stellen bearbeiten.
 
+**Für Laien gemacht:**
+- **Übersicht** nach dem Öffnen: „Was möchten Sie tun?“ (News schreiben, Termin eintragen, Banner …) und **Erinnerungen** aus der Jahresroutine (Saisonbeginn, Hallentraining, Mitgliederzahlen …).
+- **Texteditor wie in Word** (`tools/redaktion/texteditor.js`): Fett, Überschrift, Liste, Link per Knopf; Fotos, PDFs, Hinweisboxen und Tabellen sind **Bausteine** mit eigenem kleinen Formular. Gespeichert wird weiterhin Markdown – unveränderte Abschnitte bleiben Zeichen für Zeichen erhalten. „Quelltext“ zeigt das Markdown für Fortgeschrittene.
+- Daten in Listen auf Deutsch („Do, 20. August 2026“), Termine: kommende oben, vergangene zugeklappt.
+- Selten nötige Einstellungen sind eingeklappt; unten eine feste Leiste mit „Speichern“ und „Ungespeicherte Änderungen“.
+- **Anleitungen** in der Redaktion und als **Kurzanleitung (PDF)** – beides aus `tools/redaktion/anleitungen.json`. PDF neu erzeugen: `python3 scripts/kurzanleitung.py`.
+- **Letzte Änderungen** (nur online): jede gesicherte Fassung lässt sich mit einem Klick wiederherstellen – auch gelöschte News.
+
 ### Möglichkeit 2 – Online-Redaktion `/admin/`
 Dieselbe Oberfläche auf der veröffentlichten Seite – in zwei Varianten:
 

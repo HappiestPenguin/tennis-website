@@ -63,7 +63,7 @@ Unsere Seiten enthalten Links zu anderen Websites (z. B. TVBB, WetterOnline, Klu
 
 Der Bereich „Redaktion“ (/admin) ist nur für Vereinsmitglieder mit eigenem Zugang bestimmt. Für Besucher der Website spielt er keine Rolle.
 
-Wer sich dort anmeldet, erhält ein technisch notwendiges Sitzungs-Cookie, das beim Abmelden bzw. nach spätestens 8 Stunden ohne Aktivität ungültig wird. Gespeichert werden Name bzw. E-Mail-Adresse der Redakteure und ihr Passwort ausschließlich als verschlüsselter Prüfwert. Damit nachvollziehbar bleibt, wer welche Seite geändert hat, protokollieren wir Zeitpunkt, Benutzername und geänderte Datei; zum Schutz vor Angriffen werden fehlgeschlagene Anmeldeversuche für 15 Minuten mit einem Prüfwert der IP-Adresse vermerkt. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Pflege der Website (Art. 6 Abs. 1 lit. f DSGVO). Der Redaktionsbereich lädt keine Inhalte von fremden Servern.
+Wer sich dort anmeldet, erhält ein technisch notwendiges Sitzungs-Cookie, das beim Abmelden bzw. nach spätestens 8 Stunden ohne Aktivität ungültig wird. Gespeichert werden Name bzw. E-Mail-Adresse der Redakteure und ihr Passwort ausschließlich als verschlüsselter Prüfwert. Damit nachvollziehbar bleibt, wer welche Seite geändert hat, protokollieren wir Zeitpunkt, Benutzername und geänderte Datei, und frühere Fassungen der Inhalte werden 12 Monate aufbewahrt, damit sich Fehler rückgängig machen lassen; zum Schutz vor Angriffen werden fehlgeschlagene Anmeldeversuche für 15 Minuten mit einem Prüfwert der IP-Adresse vermerkt. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Pflege der Website (Art. 6 Abs. 1 lit. f DSGVO). Der Redaktionsbereich lädt keine Inhalte von fremden Servern.
 
 ## Ihre Rechte
 

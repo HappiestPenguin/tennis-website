@@ -22,6 +22,7 @@
  */
 
 declare(strict_types=1);
+date_default_timezone_set('Europe/Berlin'); // Zeiten in Protokoll, Sicherungen und „Letzte Änderungen“
 
 const WEBROOT = __DIR__ . '/..';
 const INTERN = WEBROOT . '/intern';
@@ -162,6 +163,49 @@ function sicherung(string $datei, string $rel): void
     $ziel = INTERN . '/sicherungen/' . date('Y-m') . '/' . date('Ymd-His') . '_' . str_replace('/', '__', $rel);
     if (!is_dir(dirname($ziel))) mkdir(dirname($ziel), 0755, true);
     copy($datei, $ziel);
+    // Sicherungen älter als 12 Monate aufräumen (ganze Monatsordner)
+    $grenze = date('Y-m', strtotime('-12 months'));
+    foreach (glob(INTERN . '/sicherungen/*', GLOB_ONLYDIR) ?: [] as $ordner) {
+        if (basename($ordner) < $grenze) {
+            foreach (glob("$ordner/*") ?: [] as $f) @unlink($f);
+            @rmdir($ordner);
+        }
+    }
+}
+
+/** Sicherungen (neueste zuerst) mit Name der Person, die danach gespeichert hat. */
+function verlauf(int $max = 80): array
+{
+    $dateien = glob(INTERN . '/sicherungen/*/*') ?: [];
+    usort($dateien, fn($a, $b) => strcmp(basename($b), basename($a)));
+    $dateien = array_slice($dateien, 0, $max);
+    // Protokoll: wer hat wann welche Datei gespeichert/gelöscht?
+    $wer = [];
+    $namen = array_map(fn($b) => $b['name'] ?? '', benutzerLaden());
+    foreach (array_reverse(@file(INTERN . '/protokoll.log', FILE_IGNORE_NEW_LINES) ?: []) as $z) {
+        $t = explode("\t", $z);
+        if (count($t) >= 4 && in_array($t[2], ['gespeichert', 'geloescht', 'wiederhergestellt'], true)) $wer[$t[3]][] = [strtotime($t[0]), $namen[$t[1]] ?? $t[1], $t[2]];
+    }
+    $liste = [];
+    foreach ($dateien as $f) {
+        if (!preg_match('/^(\d{8}-\d{6})_(.+)$/', basename($f), $m)) continue;
+        $rel = str_replace('__', '/', $m[2]);
+        $zeit = DateTime::createFromFormat('Ymd-His', $m[1]);
+        $ts = $zeit ? $zeit->getTimestamp() : 0;
+        $person = '';
+        $art = 'gespeichert';
+        foreach ($wer[$rel] ?? [] as [$t, $n, $a]) {
+            if (abs($t - $ts) <= 3) {
+                $person = $n;
+                $art = $a;
+                break;
+            }
+        }
+        $titel = '';
+        if (preg_match('/^title:\s*"?(.*?)"?\s*$/m', (string) file_get_contents($f, false, null, 0, 2000), $t)) $titel = $t[1];
+        $liste[] = ['id' => basename(dirname($f)) . '/' . basename($f), 'datei' => $rel, 'zeit' => $zeit ? $zeit->format('Y-m-d H:i') : '', 'wer' => $person, 'art' => $art, 'titel' => $titel];
+    }
+    return $liste;
 }
 
 // ---------------------------------------------------------------------------
@@ -323,6 +367,26 @@ switch ($aktion) {
         sicherSchreiben("$ordner/$datei", $roh);
         protokoll('hochgeladen', $datei);
         antwort(['url' => "/media/uploads/$datei"]);
+    }
+
+    // Letzte Änderungen: gesicherte Fassungen (vor jeder Änderung angelegt)
+    case 'verlauf': {
+        antwort(verlauf());
+    }
+
+    // Eine gesicherte Fassung wiederherstellen (die aktuelle wird vorher selbst gesichert)
+    case 'wiederherstellen': {
+        if ($methode !== 'POST') fehler('POST erwartet', 405);
+        $id = (string) ((json_decode($roh, true) ?: [])['id'] ?? '');
+        if (!preg_match('#^\d{4}-\d{2}/\d{8}-\d{6}_([A-Za-z0-9._-]+)$#', $id, $m)) fehler('Ungültige Sicherung');
+        $quelle = INTERN . '/sicherungen/' . $id;
+        if (!is_file($quelle)) fehler('Sicherung nicht gefunden', 404);
+        $rel = str_replace('__', '/', $m[1]);
+        $f = inhaltsPfad($rel);
+        sicherung($f, $rel);
+        sicherSchreiben($f, (string) file_get_contents($quelle));
+        protokoll('wiederhergestellt', $rel);
+        antwort(['ok' => true, 'datei' => $rel]);
     }
 
     // Prüfsummen der zuletzt veröffentlichten Dateien (damit nur Geändertes hochgeladen wird)
